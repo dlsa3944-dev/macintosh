@@ -1,0 +1,3632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Macintosh</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Pixelify+Sans:wght@400..700&family=SN+Pro:ital,wght@0,200..900;1,200..900&display=swap');
+:root {
+  --scale: 1.2;
+  --fg: #000;
+  --bg: #f8f8f8;
+  --border: #000;
+  --title: #dcdcdc;
+  --accent: #000;
+  --shadow: #000;
+  --menu-height: 22px;
+  --cursor-classic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M1 1L1 12L4 9L6 15L8 14L6 8L10 8Z' fill='white' stroke='black' stroke-width='1'/%3E%3C/svg%3E") 0 0;
+  font-family: "Pixelify Sans", "Chicago", "Geneva", "Monaco", "Menlo", monospace;
+  image-rendering: pixelated;
+}
+* {
+  box-sizing: border-box;
+  user-select: none;
+  font-family: "Pixelify Sans", "Chicago", "Geneva", "Monaco", "Menlo", monospace;
+  cursor: var(--cursor-classic), default;
+}
+body {
+  margin: 0;
+  background: repeating-linear-gradient(45deg, #d0d0d0 0, #d0d0d0 8px, #c0c0c0 8px, #c0c0c0 16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+#machine {
+  width: calc(512px * var(--scale));
+  height: calc(342px * var(--scale));
+  background: var(--bg);
+  color: var(--fg);
+  border: 4px solid var(--border);
+  box-shadow: 8px 8px 0 var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+#boot-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg);
+  font-size: 14px;
+}
+#install-screen,
+#oobe-screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  z-index: 8000;
+}
+.setup-panel {
+  width: 360px;
+  border: 2px solid #000;
+  background: #fff;
+  padding: 12px;
+  box-shadow: 4px 4px 0 #000;
+}
+.setup-title {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+.setup-line {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.setup-progress {
+  width: 100%;
+  height: 14px;
+  border: 2px solid #000;
+  background: #fff;
+  margin-bottom: 8px;
+}
+.setup-progress-fill {
+  height: 100%;
+  width: 0;
+  background: #000;
+}
+.setup-grid {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 6px;
+  align-items: center;
+}
+.setup-grid input,
+.setup-grid select {
+  width: 100%;
+  border: 2px solid #000;
+  padding: 2px 4px;
+  background: #fff;
+}
+.setup-actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+.setup-actions button {
+  border: 2px solid #000;
+  background: #fff;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+#oobe-screen .setup-panel {
+  width: 520px;
+  padding: 20px;
+}
+#oobe-screen .setup-title {
+  font-size: 24px;
+}
+#oobe-screen .setup-line {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+#oobe-screen .setup-grid {
+  grid-template-columns: 170px 1fr;
+  gap: 10px;
+}
+#oobe-screen .setup-actions button {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.boot-icon {
+  width: 64px;
+  height: 64px;
+  position: relative;
+  border: 2px solid var(--fg);
+}
+.boot-icon::before,
+.boot-icon::after {
+  content: "";
+  position: absolute;
+  background: var(--fg);
+}
+.boot-icon::before { left: 12px; right: 12px; top: 10px; height: 12px; }
+.boot-icon::after { left: 16px; right: 16px; bottom: 10px; height: 20px; }
+#desktop.hidden { display: none; }
+#desktop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+#menubar {
+  height: var(--menu-height);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  background: #fff;
+  border-bottom: 2px solid var(--border);
+  font-size: 13px;
+}
+.menu-item { cursor: default; position: relative; padding: 2px 6px; }
+.menu-item.active { background: #000; color: #fff; }
+.menu-clock {
+  margin-left: auto;
+  padding: 2px 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.menu-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 140px;
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  z-index: 5000;
+}
+.menu-dropdown div { padding: 4px 8px; cursor: default; }
+.menu-dropdown div:hover { background: #000; color: #fff; }
+.menu-dropdown div.disabled { color: #777; pointer-events: none; }
+.menu-dropdown div.disabled:hover { background: #fff; color: #777; }
+#screen {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+#desktop-icons {
+  position: absolute;
+  inset: 0;
+  padding: 8px;
+}
+.icon {
+  position: absolute;
+  width: 70px;
+  text-align: center;
+  font-size: 12px;
+  cursor: default;
+}
+.icon.selected { background: #000; color: #fff; }
+.icon .glyph {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto 4px auto;
+  border: 2px solid #000;
+  background: #fff;
+}
+#windows, #accessories {
+  position: absolute;
+  inset: 0;
+}
+.window {
+  position: absolute;
+  width: 360px;
+  height: 240px;
+  border: 2px solid #000;
+  background: #fff;
+  box-shadow: 4px 4px 0 #000;
+  display: flex;
+  flex-direction: column;
+}
+.window .titlebar {
+  height: 18px;
+  background: repeating-linear-gradient(135deg, #fff 0, #fff 2px, #d0d0d0 2px, #d0d0d0 4px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  border-bottom: 2px solid #000;
+  cursor: move;
+}
+.window .titlebar .title { font-size: 12px; }
+.window .titlebar .controls { display: flex; gap: 4px; }
+.window .btn {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #000;
+  background: #fff;
+}
+.window .content { flex: 1; overflow: auto; padding: 8px; font-size: 13px; }
+.window .resize-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  right: 0;
+  bottom: 0;
+  border-left: 2px solid #000;
+  border-top: 2px solid #000;
+  background: repeating-linear-gradient(135deg, #fff 0, #fff 2px, #d0d0d0 2px, #d0d0d0 4px);
+  cursor: nwse-resize;
+}
+.table { width: 100%; border-collapse: collapse; }
+.table tr { border-bottom: 1px solid #000; }
+.table td { padding: 4px 2px; font-size: 12px; }
+.table tr.selected { background: #d0d0d0; }
+.toolbar { display: flex; gap: 6px; margin-bottom: 6px; font-size: 12px; align-items: center; }
+.toolbar button { font-size: 12px; padding: 2px 6px; border: 2px solid #000; background: #fff; cursor: pointer; }
+.toolbar input, .toolbar select { font-size: 12px; padding: 2px 4px; border: 2px solid #000; background: #fff; }
+.toolbar .spacer { flex: 1; }
+.terminal-output { height: 170px; overflow: auto; border: 2px solid #000; padding: 4px; background: #fff; font-family: "Pixelify Sans", monospace; white-space: pre-wrap; }
+.terminal-input { width: 100%; padding: 4px; font-family: "Pixelify Sans", monospace; border: 2px solid #000; }
+.paint-canvas { border: 2px solid #000; background: #fff; image-rendering: pixelated; }
+.calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.calc-grid button { padding: 8px; border: 2px solid #000; background: #fff; font-size: 14px; cursor: pointer; }
+.status-line { margin-top: 6px; font-size: 11px; }
+.event-list { margin-top: 8px; font-size: 11px; border-top: 1px solid #000; padding-top: 6px; }
+.event-item { margin-bottom: 4px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 11px; text-align: center; }
+.calendar-grid div { border: 1px solid #000; padding: 4px; min-height: 32px; cursor: pointer; }
+.calendar-head { background: #efefef; font-weight: 700; }
+#dock {
+  position: absolute;
+  left: 50%;
+  bottom: -44px;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  padding: 4px 6px;
+  display: flex;
+  gap: 6px;
+  z-index: 7000;
+  opacity: 0;
+  pointer-events: none;
+  transition: bottom 120ms steps(2), opacity 120ms linear;
+}
+#dock.visible {
+  bottom: 4px;
+  opacity: 1;
+  pointer-events: auto;
+}
+.dock-item {
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+  font-size: 11px;
+  padding: 2px 6px;
+}
+.dock-item.running {
+  background: #dcdcdc;
+}
+.dock-item.active {
+  background: #000;
+  color: #fff;
+}
+#toast {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000;
+  color: #fff;
+  padding: 4px 8px;
+  font-size: 12px;
+  display: none;
+}
+#context-menu {
+  position: absolute;
+  min-width: 152px;
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  display: none;
+  z-index: 9000;
+}
+#context-menu .ctx-item {
+  padding: 4px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#context-menu .ctx-item:hover {
+  background: #000;
+  color: #fff;
+}
+#context-menu .ctx-item.disabled {
+  color: #777;
+  pointer-events: none;
+}
+#bsod-screen {
+  position: absolute;
+  inset: 0;
+  background: #0033aa;
+  color: #fff;
+  z-index: 12000;
+  display: none;
+  padding: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#bsod-screen .bsod-title {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+#bsod-screen .bsod-msg {
+  margin-bottom: 8px;
+}
+#reinstall-black-screen {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  color: #fff;
+  z-index: 13000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+  <div id="machine">
+    <div id="boot-screen">
+      <div class="boot-icon"></div>
+      <div>Welcome to Macintosh</div>
+    </div>
+    <div id="install-screen">
+      <div class="setup-panel">
+        <div class="setup-title">Macintosh Installation</div>
+        <div id="install-status" class="setup-line">Preparing setup...</div>
+        <div class="setup-progress">
+          <div id="install-progress-fill" class="setup-progress-fill"></div>
+        </div>
+        <div class="setup-line">Please wait. Do not turn off the Macintosh.</div>
+      </div>
+    </div>
+    <div id="oobe-screen">
+      <div class="setup-panel">
+        <div class="setup-title">Welcome to Macintosh</div>
+        <div class="setup-line">Complete first-use setup to continue.</div>
+        <div class="setup-grid">
+          <label for="oobe-owner">Owner Name</label>
+          <input id="oobe-owner" type="text" value="User">
+          <label for="oobe-date-format">Date Format</label>
+          <select id="oobe-date-format">
+            <option value="MDY">MDY</option>
+            <option value="DMY">DMY</option>
+            <option value="YMD">YMD</option>
+          </select>
+          <label for="oobe-scale">Display Scale</label>
+          <select id="oobe-scale">
+            <option value="1.0">1.0</option>
+            <option value="1.1">1.1</option>
+            <option value="1.2" selected>1.2</option>
+            <option value="1.3">1.3</option>
+            <option value="1.4">1.4</option>
+          </select>
+        </div>
+        <div class="setup-actions">
+          <button id="oobe-start-btn" type="button">Start Macintosh</button>
+        </div>
+      </div>
+    </div>
+    <div id="desktop" class="hidden">
+      <div id="menubar"></div>
+      <div id="screen">
+        <div id="desktop-icons"></div>
+        <div id="windows"></div>
+        <div id="accessories"></div>
+        <div id="dock"></div>
+        <div id="toast"></div>
+        <div id="context-menu"></div>
+        <div id="bsod-screen">
+          <div class="bsod-title">SYSTEM ERROR</div>
+          <div id="bsod-message" class="bsod-msg">File not found.</div>
+          <div>A fatal error occurred. Press any key to reinstall Macintosh.</div>
+        </div>
+        <div id="reinstall-black-screen">MaCiNtOsH</div>
+      </div>
+    </div>
+  </div>
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'macintosh.system1.v1';
+  const SCHEMA_VERSION = 2;
+  const BASE_WIDTH = 512;
+  const BASE_HEIGHT = 342;
+  const DEFAULT_SCALE = 1.2;
+  const BOOT_TIME_MS = 1800;
+  const UI_FPS = 20;
+
+  const bootScreen = document.getElementById('boot-screen');
+  const desktop = document.getElementById('desktop');
+  const menubar = document.getElementById('menubar');
+  const screen = document.getElementById('screen');
+  const desktopIcons = document.getElementById('desktop-icons');
+  const windowsLayer = document.getElementById('windows');
+  const accessoriesLayer = document.getElementById('accessories');
+  const dock = document.getElementById('dock');
+  const toast = document.getElementById('toast');
+  const contextMenu = document.getElementById('context-menu');
+  const installScreen = document.getElementById('install-screen');
+  const installStatus = document.getElementById('install-status');
+  const installProgressFill = document.getElementById('install-progress-fill');
+  const oobeScreen = document.getElementById('oobe-screen');
+  const oobeOwnerInput = document.getElementById('oobe-owner');
+  const oobeDateFormatSelect = document.getElementById('oobe-date-format');
+  const oobeScaleSelect = document.getElementById('oobe-scale');
+  const oobeStartBtn = document.getElementById('oobe-start-btn');
+  const bsodScreen = document.getElementById('bsod-screen');
+  const bsodMessage = document.getElementById('bsod-message');
+  const reinstallBlackScreen = document.getElementById('reinstall-black-screen');
+
+  let zCounter = 20;
+  let nodeCounter = 0;
+  let selectedDesktopNodeId = null;
+  let desktopClickInfo = { id: null, time: 0 };
+  let toastTimer = null;
+  let bsodActive = false;
+  let bsodRecoveryInProgress = false;
+  let menuClockLabel = null;
+  let menuClockTimer = null;
+
+  const os = { state: null };
+  const CORE_SYSTEM_APPS = new Set(['finder', 'terminal', 'settings', 'taskmanager']);
+  const DOCK_APPS = ['finder', 'terminal', 'macwrite', 'macpaint', 'settings', 'taskmanager', 'calculator', 'calendar'];
+  const SYSTEM_APP_FILES = {
+    finder: '/System/Finder',
+    terminal: '/System/Terminal',
+    settings: '/System/Settings',
+    taskmanager: '/System/Task Manager',
+    calculator: '/System/Calculator',
+    macpaint: '/System/MacPaint',
+    macwrite: '/System/MacWrite',
+    calendar: '/System/Calendar'
+  };
+
+  function now() {
+    return Date.now();
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function newId(prefix = 'n') {
+    nodeCounter += 1;
+    return prefix + now().toString(36) + nodeCounter.toString(36);
+  }
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    Object.entries(attrs).forEach(([key, value]) => {
+      if (key === 'className') {
+        node.className = value;
+      } else if (key === 'dataset') {
+        Object.entries(value).forEach(([dKey, dValue]) => {
+          node.dataset[dKey] = dValue;
+        });
+      } else if (key === 'style') {
+        node.setAttribute('style', value);
+      } else if (key.startsWith('on') && typeof value === 'function') {
+        node.addEventListener(key.slice(2), value);
+      } else {
+        node[key] = value;
+      }
+    });
+
+    children.forEach((child) => {
+      if (child === null || child === undefined) return;
+      if (typeof child === 'string') {
+        node.appendChild(document.createTextNode(child));
+      } else {
+        node.appendChild(child);
+      }
+    });
+    return node;
+  }
+
+  function debounce(fn, delay) {
+    let timer = null;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), delay);
+    };
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function createFpsGate(fps) {
+    const frameMs = 1000 / fps;
+    let last = 0;
+    return function gate() {
+      const current = now();
+      if (current - last < frameMs) return false;
+      last = current;
+      return true;
+    };
+  }
+
+  function showToast(message, duration = 1700) {
+    if (bsodActive) return;
+    toast.textContent = message;
+    toast.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.style.display = 'none';
+    }, duration);
+  }
+
+  function appIdFromName(name) {
+    return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
+  function splitNameAndExt(name) {
+    const index = name.lastIndexOf('.');
+    if (index <= 0) return { stem: name, ext: '' };
+    return { stem: name.slice(0, index), ext: name.slice(index) };
+  }
+
+  function systemPathForApp(appId) {
+    return SYSTEM_APP_FILES[appId] || '';
+  }
+
+  function isSystemPath(path) {
+    const normalized = VFS.normalizePath(path || '/');
+    return normalized === '/System' || normalized.startsWith('/System/');
+  }
+
+  function triggerBSOD(title, message) {
+    if (bsodActive) return;
+    bsodActive = true;
+    bsodRecoveryInProgress = false;
+    Persistence.reset();
+    clearTimeout(toastTimer);
+    toast.style.display = 'none';
+    installScreen.style.display = 'none';
+    oobeScreen.style.display = 'none';
+    reinstallBlackScreen.style.display = 'none';
+    windowsLayer.innerHTML = '';
+    accessoriesLayer.innerHTML = '';
+    hideAllMenus();
+    bsodScreen.querySelector('.bsod-title').textContent = title || 'SYSTEM ERROR';
+    bsodMessage.textContent = (message || 'File not found.') + ' localStorage was reset.';
+    bsodScreen.style.display = 'block';
+    bootScreen.style.display = 'none';
+    desktop.classList.remove('hidden');
+  }
+
+  const Persistence = {
+    load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return parsed;
+      } catch (error) {
+        console.warn('load failed', error);
+        return null;
+      }
+    },
+    save(state) {
+      if (bsodActive) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        console.warn('save failed', error);
+      }
+    },
+    reset() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (error) {
+        console.warn('reset failed', error);
+      }
+    },
+    saveDebounced: null
+  };
+  Persistence.saveDebounced = debounce((state) => Persistence.save(state), 300);
+
+  function seedDefaultVfs() {
+    const nodes = {};
+    function mk(type, name, parentId, content = '', meta = {}) {
+      const id = newId();
+      const stamp = now();
+      nodes[id] = {
+        id,
+        type,
+        name,
+        parentId,
+        content,
+        meta: {
+          createdAt: stamp,
+          updatedAt: stamp,
+          ...meta
+        }
+      };
+      return id;
+    }
+
+    const rootId = mk('dir', '', null);
+    const desktopId = mk('dir', 'Desktop', rootId);
+    const docsId = mk('dir', 'Documents', rootId);
+    const appsId = mk('dir', 'Applications', rootId);
+    const systemId = mk('dir', 'System', rootId);
+    mk('dir', 'Trash', rootId);
+
+    const apps = [
+      ['Finder', 'finder'],
+      ['Terminal', 'terminal'],
+      ['Settings', 'settings'],
+      ['Task Manager', 'taskmanager'],
+      ['Calculator', 'calculator'],
+      ['MacPaint', 'macpaint'],
+      ['MacWrite', 'macwrite'],
+      ['Calendar', 'calendar']
+    ];
+
+    apps.forEach(([title, id]) => {
+      mk('app-link', title, systemId, '', { openWith: id });
+      mk('app-link', title, appsId, '', { openWith: id });
+    });
+
+    mk('app-link', 'Finder', desktopId, '', { openWith: 'finder' });
+    mk('app-link', 'Terminal', desktopId, '', { openWith: 'terminal' });
+    mk('app-link', 'MacWrite', desktopId, '', { openWith: 'macwrite' });
+    mk('app-link', 'MacPaint', desktopId, '', { openWith: 'macpaint' });
+    mk('app-link', 'Settings', desktopId, '', { openWith: 'settings' });
+    mk('app-link', 'Task Manager', desktopId, '', { openWith: 'taskmanager' });
+    mk('app-link', 'Calculator', desktopId, '', { openWith: 'calculator' });
+    mk('app-link', 'Calendar', desktopId, '', { openWith: 'calendar' });
+    mk('app-link', 'System', desktopId, '', { openWith: 'finder', targetPath: '/System' });
+    mk('app-link', 'Documents', desktopId, '', { openWith: 'finder', targetPath: '/Documents' });
+
+    mk('text', 'Welcome.txt', docsId, 'Welcome to Macintosh.\nUse Finder and Terminal to explore files.');
+    mk('text', 'Notes.write', docsId, 'This is a MacWrite document.');
+    mk('text', 'System.readme', systemId, 'System folder stores core Macintosh applications.');
+
+    return { nodes, rootId };
+  }
+
+  function ensureSystemFolder(snapshot) {
+    if (!snapshot || !snapshot.nodes || !snapshot.rootId || !snapshot.nodes[snapshot.rootId]) return;
+    const nodes = snapshot.nodes;
+    const stamp = now();
+    const findChild = (parentId, name) => Object.values(nodes).find((node) => node.parentId === parentId && node.name === name);
+    const ensureNode = (parentId, type, name, content = '', meta = {}) => {
+      const found = findChild(parentId, name);
+      if (found) return found;
+      const id = newId();
+      nodes[id] = {
+        id,
+        type,
+        name,
+        parentId,
+        content,
+        meta: { createdAt: stamp, updatedAt: stamp, ...meta }
+      };
+      return nodes[id];
+    };
+
+    const rootId = snapshot.rootId;
+    const desktop = ensureNode(rootId, 'dir', 'Desktop');
+    const system = ensureNode(rootId, 'dir', 'System');
+    const apps = ensureNode(rootId, 'dir', 'Applications');
+
+    const appEntries = [
+      ['Finder', 'finder'],
+      ['Terminal', 'terminal'],
+      ['Settings', 'settings'],
+      ['Task Manager', 'taskmanager'],
+      ['Calculator', 'calculator'],
+      ['MacPaint', 'macpaint'],
+      ['MacWrite', 'macwrite'],
+      ['Calendar', 'calendar']
+    ];
+    appEntries.forEach(([title, id]) => {
+      ensureNode(system.id, 'app-link', title, '', { openWith: id });
+      ensureNode(apps.id, 'app-link', title, '', { openWith: id });
+    });
+
+    ensureNode(desktop.id, 'app-link', 'System', '', { openWith: 'finder', targetPath: '/System' });
+    ensureNode(system.id, 'text', 'System.readme', 'System folder stores core Macintosh applications.');
+  }
+
+  function defaultState() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      locale: 'en-US',
+      booted: false,
+      activeAppId: 'finder',
+      accessoryAppIds: [],
+      processes: [],
+      settings: {
+        scale: DEFAULT_SCALE,
+        dateFormat: 'MDY',
+        doubleClickMs: 350,
+        cursorSpeed: 5
+      },
+      setup: {
+        installed: false,
+        oobeCompleted: false,
+        ownerName: 'User'
+      },
+      vfs: seedDefaultVfs(),
+      calendarEvents: [],
+      ui: {
+        finderPath: '/Desktop',
+        clipboard: {
+          mode: '',
+          sourcePath: ''
+        }
+      }
+    };
+  }
+
+  function normalizeState(raw) {
+    const base = defaultState();
+    if (!raw || typeof raw !== 'object') return base;
+    const needsMigration = raw.schemaVersion !== SCHEMA_VERSION;
+    const hasSetup = !!raw.setup;
+
+    const state = {
+      ...base,
+      ...raw,
+      settings: {
+        ...base.settings,
+        ...(raw.settings || {})
+      },
+      setup: {
+        ...base.setup,
+        ...(raw.setup || {})
+      },
+      ui: {
+        ...base.ui,
+        ...(raw.ui || {})
+      }
+    };
+
+    if (!raw.vfs || !raw.vfs.nodes || !raw.vfs.rootId || !raw.vfs.nodes[raw.vfs.rootId]) {
+      state.vfs = seedDefaultVfs();
+    }
+    if (needsMigration) {
+      ensureSystemFolder(state.vfs);
+    }
+    if (!Array.isArray(state.calendarEvents)) {
+      state.calendarEvents = [];
+    }
+    if (!Array.isArray(state.accessoryAppIds)) {
+      state.accessoryAppIds = [];
+    }
+    if (!state.ui.clipboard || typeof state.ui.clipboard !== 'object') {
+      state.ui.clipboard = { mode: '', sourcePath: '' };
+    }
+    if (typeof state.ui.clipboard.mode !== 'string') {
+      state.ui.clipboard.mode = '';
+    }
+    if (typeof state.ui.clipboard.sourcePath !== 'string') {
+      state.ui.clipboard.sourcePath = '';
+    }
+    if (!hasSetup) {
+      state.setup.installed = true;
+      state.setup.oobeCompleted = true;
+      state.setup.ownerName = 'User';
+    }
+    if (!state.setup.ownerName || typeof state.setup.ownerName !== 'string') {
+      state.setup.ownerName = 'User';
+    }
+    if (state.settings.scale < DEFAULT_SCALE) {
+      state.settings.scale = DEFAULT_SCALE;
+    }
+    state.schemaVersion = SCHEMA_VERSION;
+    state.locale = 'en-US';
+    state.processes = [];
+    state.booted = false;
+    return state;
+  }
+
+  const VFS = {
+    state: null,
+
+    init(snapshot) {
+      this.state = snapshot;
+    },
+
+    rootId() {
+      return this.state.rootId;
+    },
+
+    node(id) {
+      return this.state.nodes[id] || null;
+    },
+
+    children(parentId) {
+      return Object.values(this.state.nodes).filter((node) => node.parentId === parentId);
+    },
+
+    normalizePath(path, cwd = '/') {
+      let raw = String(path || '').trim();
+      if (!raw) raw = '.';
+      if (raw === '~') raw = '/';
+      if (raw.startsWith('~/')) raw = '/' + raw.slice(2);
+
+      if (!raw.startsWith('/')) {
+        let base = String(cwd || '/');
+        if (!base.startsWith('/')) base = '/' + base;
+        if (base !== '/' && base.endsWith('/')) base = base.slice(0, -1);
+        raw = (base === '/' ? '' : base) + '/' + raw;
+      }
+
+      const parts = [];
+      raw.split('/').forEach((part) => {
+        if (!part || part === '.') return;
+        if (part === '..') {
+          if (parts.length > 0) parts.pop();
+          return;
+        }
+        parts.push(part);
+      });
+      return '/' + parts.join('/');
+    },
+
+    resolve(path, cwd = '/') {
+      const normalized = this.normalizePath(path, cwd);
+      if (normalized === '/') return this.node(this.rootId());
+      const parts = normalized.slice(1).split('/').filter(Boolean);
+      let current = this.rootId();
+      for (let i = 0; i < parts.length; i += 1) {
+        const child = this.children(current).find((node) => node.name === parts[i]);
+        if (!child) return null;
+        current = child.id;
+      }
+      return this.node(current);
+    },
+
+    pathOf(id) {
+      const node = this.node(id);
+      if (!node) return null;
+      const names = [];
+      let cursor = node;
+      while (cursor && cursor.parentId) {
+        names.unshift(cursor.name);
+        cursor = this.node(cursor.parentId);
+      }
+      return '/' + names.join('/');
+    },
+
+    list(path = '/', cwd = '/') {
+      const dir = this.resolve(path, cwd);
+      if (!dir || dir.type !== 'dir') throw new Error('Directory not found');
+      return this.children(dir.id);
+    },
+
+    write(path, type = 'text', content = '', meta = {}, cwd = '/') {
+      const normalized = this.normalizePath(path, cwd);
+      if (normalized === '/') throw new Error('Cannot write root');
+      const parts = normalized.slice(1).split('/');
+      const name = parts.pop();
+      const parentPath = '/' + parts.join('/');
+      const parent = this.resolve(parentPath);
+      if (!parent || parent.type !== 'dir') throw new Error('Parent directory not found');
+
+      let node = this.children(parent.id).find((child) => child.name === name);
+      if (node) {
+        node.type = type;
+        node.content = content;
+        node.meta = { ...node.meta, ...meta, updatedAt: now() };
+      } else {
+        const id = newId();
+        const stamp = now();
+        node = {
+          id,
+          type,
+          name,
+          parentId: parent.id,
+          content,
+          meta: { createdAt: stamp, updatedAt: stamp, ...meta }
+        };
+        this.state.nodes[id] = node;
+      }
+      this.touch();
+      return node;
+    },
+
+    mkdir(path, cwd = '/') {
+      const normalized = this.normalizePath(path, cwd);
+      if (normalized === '/') return this.node(this.rootId());
+      const parts = normalized.slice(1).split('/');
+      let cursorId = this.rootId();
+      parts.forEach((part) => {
+        let child = this.children(cursorId).find((node) => node.name === part && node.type === 'dir');
+        if (!child) {
+          const stamp = now();
+          const id = newId();
+          child = {
+            id,
+            type: 'dir',
+            name: part,
+            parentId: cursorId,
+            content: '',
+            meta: { createdAt: stamp, updatedAt: stamp }
+          };
+          this.state.nodes[id] = child;
+        }
+        cursorId = child.id;
+      });
+      this.touch();
+      return this.node(cursorId);
+    },
+
+    rename(path, newName, cwd = '/') {
+      const node = this.resolve(path, cwd);
+      if (!node) throw new Error('Path not found');
+      if (node.id === this.rootId()) throw new Error('Cannot rename root');
+      const clean = String(newName || '').trim();
+      if (!clean || clean.includes('/')) throw new Error('Invalid name');
+      const siblings = this.children(node.parentId);
+      if (siblings.some((entry) => entry.name === clean && entry.id !== node.id)) {
+        throw new Error('Name already exists');
+      }
+      node.name = clean;
+      node.meta.updatedAt = now();
+      this.touch();
+      return node;
+    },
+
+    move(srcPath, dstPath, cwd = '/') {
+      const src = this.resolve(srcPath, cwd);
+      if (!src) throw new Error('Source not found');
+      if (src.id === this.rootId()) throw new Error('Cannot move root');
+
+      const srcNormalized = this.normalizePath(srcPath, cwd);
+      const dstNormalized = this.normalizePath(dstPath, cwd);
+      const dstNode = this.resolve(dstNormalized);
+
+      let destinationParent = null;
+      let destinationName = src.name;
+
+      if (dstNode && dstNode.type === 'dir') {
+        destinationParent = dstNode;
+      } else {
+        const parts = dstNormalized.slice(1).split('/');
+        destinationName = parts.pop();
+        const parentPath = '/' + parts.join('/');
+        destinationParent = this.resolve(parentPath);
+        if (!destinationParent || destinationParent.type !== 'dir') {
+          throw new Error('Destination parent not found');
+        }
+      }
+
+      if (destinationParent.id === src.id) throw new Error('Cannot move inside itself');
+      if (this.isDescendant(src.id, destinationParent.id)) throw new Error('Cannot move into descendant');
+      if (this.children(destinationParent.id).some((entry) => entry.name === destinationName && entry.id !== src.id)) {
+        throw new Error('Destination already exists');
+      }
+
+      src.parentId = destinationParent.id;
+      src.name = destinationName;
+      src.meta.updatedAt = now();
+      this.touch();
+      return src;
+    },
+
+    copy(srcPath, dstPath, cwd = '/') {
+      const src = this.resolve(srcPath, cwd);
+      if (!src) throw new Error('Source not found');
+      if (src.type === 'dir') throw new Error('Directory copy is not supported');
+
+      const normalizedDst = this.normalizePath(dstPath, cwd);
+      const parts = normalizedDst.slice(1).split('/');
+      const name = parts.pop();
+      const parentPath = '/' + parts.join('/');
+      const parent = this.resolve(parentPath);
+      if (!parent || parent.type !== 'dir') throw new Error('Destination parent not found');
+      if (this.children(parent.id).some((entry) => entry.name === name)) throw new Error('Destination already exists');
+
+      const id = newId();
+      const stamp = now();
+      this.state.nodes[id] = {
+        id,
+        type: src.type,
+        name,
+        parentId: parent.id,
+        content: src.content,
+        meta: {
+          ...src.meta,
+          createdAt: stamp,
+          updatedAt: stamp
+        }
+      };
+      this.touch();
+      return this.state.nodes[id];
+    },
+
+    remove(path, opts = { recursive: false }, cwd = '/') {
+      const target = this.resolve(path, cwd);
+      if (!target) throw new Error('Path not found');
+      if (target.id === this.rootId()) throw new Error('Cannot remove root');
+      const hasChildren = this.children(target.id).length > 0;
+      if (target.type === 'dir' && hasChildren && !opts.recursive) {
+        throw new Error('Directory is not empty (use -r)');
+      }
+      this.deleteNode(target.id);
+      this.touch();
+    },
+
+    read(path, cwd = '/') {
+      return this.resolve(path, cwd);
+    },
+
+    isDescendant(parentId, childId) {
+      let cursor = this.node(childId);
+      while (cursor && cursor.parentId) {
+        if (cursor.parentId === parentId) return true;
+        cursor = this.node(cursor.parentId);
+      }
+      return false;
+    },
+
+    deleteNode(id) {
+      this.children(id).forEach((child) => this.deleteNode(child.id));
+      delete this.state.nodes[id];
+    },
+
+    touch() {
+      Persistence.saveDebounced(os.state);
+    }
+  };
+
+  function loadState() {
+    const saved = Persistence.load();
+    os.state = normalizeState(saved);
+    VFS.init(os.state.vfs);
+    applyScale(os.state.settings.scale, false);
+  }
+
+  function saveState() {
+    Persistence.saveDebounced(os.state);
+  }
+
+  function saveStateImmediate() {
+    Persistence.save(os.state);
+  }
+
+  function computeFitScale() {
+    const fitX = (window.innerWidth - 24) / BASE_WIDTH;
+    const fitY = (window.innerHeight - 24) / BASE_HEIGHT;
+    return clamp(Math.min(fitX, fitY), 0.55, 3);
+  }
+
+  function applyScale(userScale, persist = true) {
+    const requested = clamp(Number(userScale || DEFAULT_SCALE), 0.8, 2);
+    const fit = computeFitScale();
+    const effective = Math.min(requested, fit);
+    document.documentElement.style.setProperty('--scale', effective.toFixed(3));
+    os.state.settings.scale = requested;
+    if (persist) saveState();
+  }
+
+  window.addEventListener('resize', () => {
+    if (!os.state) return;
+    applyScale(os.state.settings.scale, false);
+  });
+
+  function estimateMemory(appId) {
+    const baseMemory = {
+      finder: 256,
+      terminal: 288,
+      settings: 192,
+      taskmanager: 224,
+      calculator: 96,
+      macpaint: 420,
+      macwrite: 340,
+      calendar: 160
+    };
+    return (baseMemory[appId] || 180) + (appId.length * 3);
+  }
+
+  function assertSystemFolderIntegrity(source) {
+    const systemNode = VFS.resolve('/System');
+    if (systemNode && systemNode.type === 'dir') return true;
+    triggerBSOD('SYSTEM FOLDER MISSING', 'File not found: /System' + (source ? ' (' + source + ')' : ''));
+    return false;
+  }
+
+  function assertAppFileIntegrity(appId) {
+    const expectedPath = systemPathForApp(appId);
+    if (!expectedPath) return true;
+    const appNode = VFS.resolve(expectedPath);
+    if (appNode) return true;
+
+    const message = 'File not found: ' + expectedPath;
+    if (CORE_SYSTEM_APPS.has(appId)) {
+      triggerBSOD('SYSTEM FILE MISSING', message);
+    } else {
+      showToast(message, 2600);
+    }
+    return false;
+  }
+
+  function assertFinderIntegrity(source) {
+    const finderPaths = ['/System/Finder', '/Applications/Finder'];
+    const missingPath = finderPaths.find((path) => !VFS.resolve(path));
+    if (!missingPath) return true;
+    triggerBSOD('SYSTEM FILE MISSING', 'File not found: ' + missingPath + (source ? ' (' + source + ')' : ''));
+    return false;
+  }
+
+  const Windows = {
+    instances: {},
+
+    create(app) {
+      const layer = app.kind === 'accessory' ? accessoriesLayer : windowsLayer;
+      const width = app.width || 360;
+      const height = app.height || 240;
+      const offset = Object.keys(this.instances).length * 18;
+      const maxLeft = Math.max(4, BASE_WIDTH - width - 6);
+      const maxTop = Math.max(28, BASE_HEIGHT - height - 6);
+      const left = clamp(24 + offset, 4, maxLeft);
+      const top = clamp(32 + offset, 24, maxTop);
+
+      const win = el('div', { className: 'window', dataset: { app: app.id } });
+      win.style.width = width + 'px';
+      win.style.height = height + 'px';
+      win.style.left = left + 'px';
+      win.style.top = top + 'px';
+      win.style.zIndex = String(++zCounter);
+
+      const titlebar = el('div', { className: 'titlebar' });
+      const title = el('div', { className: 'title', textContent: app.title });
+      const controls = el('div', { className: 'controls' });
+      const closeBtn = el('div', { className: 'btn', title: 'Close' });
+      controls.appendChild(closeBtn);
+      titlebar.appendChild(title);
+      titlebar.appendChild(controls);
+
+      const content = el('div', { className: 'content' });
+      const resizeHandle = el('div', { className: 'resize-handle', title: 'Resize' });
+      win.appendChild(titlebar);
+      win.appendChild(content);
+      win.appendChild(resizeHandle);
+      layer.appendChild(win);
+
+      const drag = { active: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+      const canDragFrame = createFpsGate(UI_FPS);
+      titlebar.addEventListener('mousedown', (event) => {
+        drag.active = true;
+        drag.startX = event.clientX;
+        drag.startY = event.clientY;
+        drag.originX = win.offsetLeft;
+        drag.originY = win.offsetTop;
+        this.focus(app.id);
+      });
+
+      window.addEventListener('mousemove', (event) => {
+        if (!drag.active) return;
+        if (!canDragFrame()) return;
+        const speedFactor = clamp((os.state.settings.cursorSpeed || 5) / 5, 0.5, 2);
+        const dx = (event.clientX - drag.startX) * speedFactor;
+        const dy = (event.clientY - drag.startY) * speedFactor;
+        const currentWidth = win.offsetWidth;
+        const currentHeight = win.offsetHeight;
+        const nextLeft = clamp(drag.originX + dx, 0, BASE_WIDTH - currentWidth);
+        const nextTop = clamp(drag.originY + dy, 22, BASE_HEIGHT - currentHeight);
+        win.style.left = nextLeft + 'px';
+        win.style.top = nextTop + 'px';
+      });
+
+      const resize = { active: false, startX: 0, startY: 0, originW: 0, originH: 0 };
+      const canResizeFrame = createFpsGate(UI_FPS);
+      const minWidth = app.minWidth || 220;
+      const minHeight = app.minHeight || 140;
+      resizeHandle.addEventListener('mousedown', (event) => {
+        event.stopPropagation();
+        resize.active = true;
+        resize.startX = event.clientX;
+        resize.startY = event.clientY;
+        resize.originW = win.offsetWidth;
+        resize.originH = win.offsetHeight;
+        this.focus(app.id);
+      });
+
+      window.addEventListener('mousemove', (event) => {
+        if (!resize.active) return;
+        if (!canResizeFrame()) return;
+        const dx = event.clientX - resize.startX;
+        const dy = event.clientY - resize.startY;
+        const maxWidth = BASE_WIDTH - win.offsetLeft;
+        const maxHeight = BASE_HEIGHT - win.offsetTop;
+        const nextWidth = clamp(resize.originW + dx, minWidth, maxWidth);
+        const nextHeight = clamp(resize.originH + dy, minHeight, maxHeight);
+        win.style.width = Math.floor(nextWidth) + 'px';
+        win.style.height = Math.floor(nextHeight) + 'px';
+      });
+
+      window.addEventListener('mouseup', () => {
+        drag.active = false;
+        resize.active = false;
+      });
+
+      win.addEventListener('mousedown', () => this.focus(app.id));
+      closeBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        closeApp(app.id);
+      });
+
+      this.instances[app.id] = { win, content, title };
+      return this.instances[app.id];
+    },
+
+    get(appId) {
+      return this.instances[appId] || null;
+    },
+
+    focus(appId) {
+      const inst = this.get(appId);
+      if (!inst) return;
+      inst.win.style.zIndex = String(++zCounter);
+      const app = AppRegistry.get(appId);
+      if (app && app.kind !== 'accessory') {
+        os.state.activeAppId = appId;
+        updateMenuBar();
+      }
+    },
+
+    destroy(appId) {
+      const inst = this.get(appId);
+      if (!inst) return;
+      inst.win.remove();
+      delete this.instances[appId];
+    }
+  };
+
+  const AppRegistry = {
+    apps: {},
+    register(app) {
+      this.apps[app.id] = app;
+    },
+    get(id) {
+      return this.apps[id] || null;
+    }
+  };
+
+  function firstMainRunningAppId() {
+    const ids = Object.keys(Runtime.running);
+    for (let i = 0; i < ids.length; i += 1) {
+      const app = AppRegistry.get(ids[i]);
+      if (app && app.kind !== 'accessory') return ids[i];
+    }
+    return null;
+  }
+
+  function updateProcesses() {
+    os.state.processes = Object.keys(Runtime.running).map((id) => {
+      const app = AppRegistry.get(id);
+      return {
+        id,
+        title: app ? app.title : id,
+        kind: app ? app.kind : 'app',
+        status: os.state.activeAppId === id ? 'active' : 'background',
+        memory: estimateMemory(id)
+      };
+    });
+  }
+
+  function refreshTaskManagerIfOpen() {
+    if (Runtime.running.taskmanager) {
+      TaskManagerApp.render();
+    }
+  }
+
+  function afterRuntimeChange() {
+    updateProcesses();
+    refreshTaskManagerIfOpen();
+    renderDock();
+    saveState();
+  }
+
+  const Runtime = {
+    running: {},
+
+    launch(appId, payload = {}) {
+      if (bsodActive) return;
+      if (!assertSystemFolderIntegrity('launch')) return;
+      if (!assertFinderIntegrity('launch')) return;
+      if (!assertAppFileIntegrity(appId)) return;
+
+      const app = AppRegistry.get(appId);
+      if (!app) {
+        showToast('App not found: ' + appId);
+        return;
+      }
+
+      const existing = this.running[appId];
+      if (existing) {
+        if (app.kind !== 'accessory') {
+          os.state.activeAppId = appId;
+        }
+        if (typeof app.onReopen === 'function') {
+          app.onReopen(existing.ctx, payload);
+        }
+        Windows.focus(appId);
+        updateMenuBar();
+        afterRuntimeChange();
+        return;
+      }
+
+      const windowInstance = Windows.create(app);
+      const ctx = makeContext(app, windowInstance);
+      this.running[appId] = { app, ctx };
+      if (app.kind === 'accessory') {
+        if (!os.state.accessoryAppIds.includes(appId)) os.state.accessoryAppIds.push(appId);
+      } else {
+        os.state.activeAppId = appId;
+      }
+
+      if (typeof app.onLaunch === 'function') {
+        app.onLaunch(ctx, payload);
+      }
+
+      Windows.focus(appId);
+      updateMenuBar();
+      afterRuntimeChange();
+    },
+
+    close(appId, options = { silentFinderRestart: false }) {
+      if (bsodActive) return;
+      const runtimeEntry = this.running[appId];
+      if (!runtimeEntry) return;
+
+      const { app, ctx } = runtimeEntry;
+      if (typeof app.onClose === 'function') {
+        app.onClose(ctx);
+      }
+
+      Windows.destroy(appId);
+      delete this.running[appId];
+
+      if (app.kind === 'accessory') {
+        os.state.accessoryAppIds = os.state.accessoryAppIds.filter((id) => id !== appId);
+      }
+
+      if (os.state.activeAppId === appId) {
+        const next = firstMainRunningAppId();
+        os.state.activeAppId = next || '';
+      }
+
+      updateMenuBar();
+      afterRuntimeChange();
+
+
+    },
+
+    restartFinder() {
+      if (bsodActive) return;
+      this.close('finder', { silentFinderRestart: true });
+      this.launch('finder', { path: os.state.ui.finderPath || '/Desktop' });
+    }
+  };
+
+  function makeContext(app, windowInstance) {
+    return {
+      appId: app.id,
+      app,
+      window: windowInstance.win,
+      content: windowInstance.content,
+      title(nextTitle) {
+        windowInstance.title.textContent = nextTitle;
+      },
+      focus() {
+        Windows.focus(app.id);
+      },
+      state: os.state,
+      vfs: VFS,
+      save: saveState,
+      toast: showToast,
+      launch: launchApp,
+      close: closeApp
+    };
+  }
+
+  function launchApp(appId, payload) {
+    Runtime.launch(appId, payload || {});
+  }
+
+  function closeApp(appId) {
+    Runtime.close(appId);
+  }
+
+  function hideAllMenus() {
+    document.querySelectorAll('.menu-dropdown').forEach((dropdown) => {
+      dropdown.style.display = 'none';
+    });
+    document.querySelectorAll('.menu-item').forEach((item) => {
+      item.classList.remove('active');
+    });
+  }
+
+  function dispatchToActiveApp(actionId) {
+    const activeId = os.state.activeAppId || 'finder';
+    const runtimeEntry = Runtime.running[activeId];
+    if (!runtimeEntry) return;
+    if (typeof runtimeEntry.app.onMenuAction === 'function') {
+      runtimeEntry.app.onMenuAction(runtimeEntry.ctx, actionId);
+    }
+  }
+
+  function menuAction(actionId) {
+    if (bsodActive) return;
+    if (!actionId) return;
+    switch (actionId) {
+      case 'apple.about':
+        showToast('Macintosh System 1 HTML Edition', 2600);
+        return;
+      case 'apple.finder':
+        launchApp('finder', { path: os.state.ui.finderPath || '/Desktop' });
+        return;
+      case 'apple.terminal':
+        launchApp('terminal');
+        return;
+      case 'apple.settings':
+        launchApp('settings');
+        return;
+      case 'apple.taskmanager':
+        launchApp('taskmanager');
+        return;
+      case 'apple.calculator':
+        launchApp('calculator');
+        return;
+      case 'apple.calendar':
+        launchApp('calendar');
+        return;
+      case 'special.emptytrash':
+        emptyTrash();
+        return;
+      case 'special.restartfinder':
+        Runtime.restartFinder();
+        return;
+      case 'window.close':
+        closeCurrentWindow();
+        return;
+      case 'edit.copy':
+        document.execCommand('copy');
+        return;
+      case 'edit.paste':
+        document.execCommand('paste');
+        return;
+      default:
+        dispatchToActiveApp(actionId);
+    }
+  }
+
+  function buildMenuModel() {
+    const activeId = os.state.activeAppId || 'finder';
+    const fileItems = [];
+
+    if (activeId === 'finder') {
+      fileItems.push({ label: 'New Folder', action: 'finder.newfolder' });
+      fileItems.push({ label: 'New Text File', action: 'finder.newtext' });
+      fileItems.push({ label: 'New Paint File', action: 'finder.newpaint' });
+      fileItems.push({ label: 'Open', action: 'finder.open' });
+      fileItems.push({ label: 'Copy', action: 'finder.copy' });
+      fileItems.push({ label: 'Cut', action: 'finder.cut' });
+      fileItems.push({ label: 'Paste', action: 'finder.paste' });
+      fileItems.push({ label: 'Rename', action: 'finder.rename' });
+      fileItems.push({ label: 'Delete', action: 'finder.delete' });
+    } else if (activeId === 'terminal') {
+      fileItems.push({ label: 'Clear', action: 'terminal.clear' });
+    } else if (activeId === 'macwrite') {
+      fileItems.push({ label: 'New', action: 'macwrite.new' });
+      fileItems.push({ label: 'Save', action: 'macwrite.save' });
+      fileItems.push({ label: 'Save As', action: 'macwrite.saveas' });
+      fileItems.push({ label: 'Open Path', action: 'macwrite.openpath' });
+    } else if (activeId === 'macpaint') {
+      fileItems.push({ label: 'Save', action: 'macpaint.save' });
+      fileItems.push({ label: 'Save As', action: 'macpaint.saveas' });
+    } else if (activeId === 'taskmanager') {
+      fileItems.push({ label: 'Refresh', action: 'taskmanager.refresh' });
+    }
+
+    fileItems.push({ label: 'Close', action: 'window.close' });
+
+    return [
+      {
+        label: 'Apple',
+        items: [
+          { label: 'About Macintosh', action: 'apple.about' },
+          { label: 'Finder', action: 'apple.finder' },
+          { label: 'Terminal', action: 'apple.terminal' },
+          { label: 'Settings', action: 'apple.settings' },
+          { label: 'Task Manager', action: 'apple.taskmanager' },
+          { label: 'Calculator', action: 'apple.calculator' },
+          { label: 'Calendar', action: 'apple.calendar' }
+        ]
+      },
+      {
+        label: 'File',
+        items: fileItems
+      },
+      {
+        label: 'Edit',
+        items: [
+          { label: 'Copy', action: 'edit.copy' },
+          { label: 'Paste', action: 'edit.paste' }
+        ]
+      },
+      {
+        label: 'Special',
+        items: [
+          { label: 'Empty Trash', action: 'special.emptytrash' },
+          { label: 'Restart Finder', action: 'special.restartfinder' }
+        ]
+      }
+    ];
+  }
+
+  function updateMenuBar() {
+    menubar.innerHTML = '';
+    menuClockLabel = null;
+    const menuModel = buildMenuModel();
+    menuModel.forEach((menu) => {
+      const item = el('div', { className: 'menu-item', textContent: menu.label });
+      const dropdown = el('div', { className: 'menu-dropdown', style: 'display:none;' });
+      menu.items.forEach((entry) => {
+        const row = el('div', { textContent: entry.label });
+        if (entry.disabled) {
+          row.classList.add('disabled');
+        } else {
+          row.addEventListener('click', (event) => {
+            event.stopPropagation();
+            hideAllMenus();
+            menuAction(entry.action);
+          });
+        }
+        dropdown.appendChild(row);
+      });
+
+      item.appendChild(dropdown);
+      item.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const isOpen = dropdown.style.display === 'block';
+        hideAllMenus();
+        dropdown.style.display = isOpen ? 'none' : 'block';
+        item.classList.toggle('active', !isOpen);
+      });
+
+      menubar.appendChild(item);
+    });
+
+    menuClockLabel = el('div', { className: 'menu-clock', textContent: '' });
+    menubar.appendChild(menuClockLabel);
+    refreshMenuClock();
+    renderDock();
+  }
+
+  document.addEventListener('click', () => {
+    hideAllMenus();
+    hideContextMenu();
+  });
+
+  function glyphForNode(node) {
+    if (node.type === 'dir') return '[DIR]';
+    if (node.type === 'app-link') return '[APP]';
+    if (node.type === 'paint') return '[PNT]';
+    return '[TXT]';
+  }
+
+  function updateDesktopSelection() {
+    desktopIcons.querySelectorAll('.icon').forEach((icon) => {
+      icon.classList.toggle('selected', icon.dataset.id === selectedDesktopNodeId);
+    });
+  }
+
+  function defaultDesktopPosition(index) {
+    const colCount = Math.max(1, Math.floor((BASE_WIDTH - 20) / 78));
+    const col = index % colCount;
+    const row = Math.floor(index / colCount);
+    return { x: 8 + (col * 78), y: 8 + (row * 74) };
+  }
+
+  function desktopPositionForNode(node, index) {
+    const fallback = defaultDesktopPosition(index);
+    const meta = node.meta || {};
+    const maxX = Math.max(8, BASE_WIDTH - 82);
+    const maxY = Math.max(8, BASE_HEIGHT - 98);
+    const x = clamp(typeof meta.desktopX === 'number' ? meta.desktopX : fallback.x, 8, maxX);
+    const y = clamp(typeof meta.desktopY === 'number' ? meta.desktopY : fallback.y, 8, maxY);
+    return { x, y };
+  }
+
+  function setDesktopNodePosition(node, x, y) {
+    if (!node.meta) node.meta = {};
+    node.meta.desktopX = Math.round(x);
+    node.meta.desktopY = Math.round(y);
+    saveState();
+  }
+
+  function hideContextMenu() {
+    if (!contextMenu) return;
+    contextMenu.style.display = 'none';
+  }
+
+  function showContextMenu(clientX, clientY, items) {
+    if (!contextMenu || !Array.isArray(items) || items.length === 0) return;
+    contextMenu.innerHTML = '';
+    items.forEach((item) => {
+      const row = el('div', { className: 'ctx-item', textContent: item.label || 'Item' });
+      if (item.disabled) {
+        row.classList.add('disabled');
+      } else if (typeof item.onClick === 'function') {
+        row.addEventListener('click', (event) => {
+          event.stopPropagation();
+          hideContextMenu();
+          item.onClick();
+        });
+      }
+      contextMenu.appendChild(row);
+    });
+
+    const rect = screen.getBoundingClientRect();
+    const menuWidth = 158;
+    const menuHeight = Math.max(24, items.length * 24 + 4);
+    const x = clamp(clientX - rect.left, 2, Math.max(2, rect.width - menuWidth - 2));
+    const y = clamp(clientY - rect.top, 2, Math.max(2, rect.height - menuHeight - 2));
+    contextMenu.style.left = x + 'px';
+    contextMenu.style.top = y + 'px';
+    contextMenu.style.display = 'block';
+  }
+
+  function renameDesktopNode(node) {
+    if (!node) return;
+    const currentPath = VFS.pathOf(node.id);
+    if (!currentPath) return;
+    const nextName = prompt('Rename to', node.name);
+    if (!nextName) return;
+    try {
+      VFS.rename(currentPath, nextName);
+      notifyFsChanged(currentPath);
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
+  function deleteDesktopNode(node) {
+    if (!node) return;
+    try {
+      const removedPath = VFS.pathOf(node.id);
+      moveToTrash(removedPath);
+      selectedDesktopNodeId = null;
+      notifyFsChanged(removedPath);
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
+  function createDesktopFolder() {
+    const desktopDir = VFS.resolve('/Desktop');
+    if (!desktopDir) return;
+    const name = createUniqueName(desktopDir.id, 'New Folder');
+    VFS.mkdir('/Desktop/' + name);
+    notifyFsChanged('/Desktop/' + name);
+  }
+
+  function createDesktopTextFile() {
+    const desktopDir = VFS.resolve('/Desktop');
+    if (!desktopDir) return;
+    const name = createUniqueName(desktopDir.id, 'Untitled.txt');
+    VFS.write('/Desktop/' + name, 'text', '');
+    notifyFsChanged('/Desktop/' + name);
+  }
+
+  function renderDesktopIcons() {
+    desktopIcons.innerHTML = '';
+    const items = VFS.list('/Desktop').slice().sort((a, b) => a.name.localeCompare(b.name));
+
+    items.forEach((node, index) => {
+      const pos = desktopPositionForNode(node, index);
+      const icon = el('div', {
+        className: 'icon' + (selectedDesktopNodeId === node.id ? ' selected' : ''),
+        dataset: { id: node.id },
+        style: 'left:' + pos.x + 'px;top:' + pos.y + 'px;'
+      });
+      icon.appendChild(el('div', { className: 'glyph' }));
+      icon.appendChild(el('div', { textContent: node.name }));
+      icon.title = glyphForNode(node);
+
+      const drag = { active: false, moved: false, offsetX: 0, offsetY: 0 };
+      const gate = createFpsGate(UI_FPS);
+
+      const onMove = (event) => {
+        if (!drag.active) return;
+        if (!gate()) return;
+        const rect = screen.getBoundingClientRect();
+        let x = event.clientX - rect.left - drag.offsetX;
+        let y = event.clientY - rect.top - drag.offsetY - 4;
+        const maxX = BASE_WIDTH - icon.offsetWidth - 2;
+        const maxY = BASE_HEIGHT - icon.offsetHeight - 22;
+        x = clamp(x, 2, maxX);
+        y = clamp(y, 2, maxY);
+        icon.style.left = x + 'px';
+        icon.style.top = y + 'px';
+        drag.moved = true;
+      };
+
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        if (!drag.active) return;
+        drag.active = false;
+        if (drag.moved) {
+          setDesktopNodePosition(node, parseFloat(icon.style.left), parseFloat(icon.style.top));
+        }
+      };
+
+      icon.addEventListener('mousedown', (event) => {
+        if (event.button !== 0) return;
+        drag.active = true;
+        drag.moved = false;
+        const rect = icon.getBoundingClientRect();
+        drag.offsetX = event.clientX - rect.left;
+        drag.offsetY = event.clientY - rect.top;
+        selectedDesktopNodeId = node.id;
+        updateDesktopSelection();
+        hideContextMenu();
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+
+      icon.addEventListener('click', () => {
+        if (drag.moved) {
+          drag.moved = false;
+          return;
+        }
+        selectedDesktopNodeId = node.id;
+        updateDesktopSelection();
+        const clickAt = now();
+        const threshold = os.state.settings.doubleClickMs || 350;
+        const isDouble = desktopClickInfo.id === node.id && (clickAt - desktopClickInfo.time <= threshold);
+        desktopClickInfo = { id: node.id, time: clickAt };
+        if (isDouble) openNode(node);
+      });
+
+      icon.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        selectedDesktopNodeId = node.id;
+        updateDesktopSelection();
+        showContextMenu(event.clientX, event.clientY, [
+          { label: 'Open', onClick: () => openNode(node) },
+          { label: 'Rename', onClick: () => renameDesktopNode(node) },
+          { label: 'Move to Trash', onClick: () => deleteDesktopNode(node) }
+        ]);
+      });
+
+      desktopIcons.appendChild(icon);
+    });
+
+    updateDesktopSelection();
+  }
+
+  function formatTimestamp(ms) {
+    const date = new Date(ms || now());
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    const yyyy = String(date.getFullYear());
+    const hh = String(date.getHours()).padStart(2, '0');
+    const min = String(date.getMinutes()).padStart(2, '0');
+    return mm + '/' + dd + '/' + yyyy + ' ' + hh + ':' + min;
+  }
+
+  function formatDateBySettings(date) {
+    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const yyyy = String(date.getFullYear());
+    const fmt = os.state.settings.dateFormat || 'MDY';
+    if (fmt === 'DMY') return dd + '/' + mm + '/' + yyyy;
+    if (fmt === 'YMD') return yyyy + '/' + mm + '/' + dd;
+    return mm + '/' + dd + '/' + yyyy;
+  }
+
+  function formatMenuClock() {
+    const current = new Date();
+    const time = current.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    return formatDateBySettings(current) + ' ' + time;
+  }
+
+  function refreshMenuClock() {
+    if (!menuClockLabel) return;
+    menuClockLabel.textContent = formatMenuClock();
+  }
+
+  function createUniqueName(parentId, rawName) {
+    const base = String(rawName || '').trim() || 'Untitled';
+    const taken = VFS.children(parentId).map((node) => node.name);
+    if (!taken.includes(base)) return base;
+    const parts = splitNameAndExt(base);
+    let index = 1;
+    while (true) {
+      const candidate = parts.stem + '-' + index + parts.ext;
+      if (!taken.includes(candidate)) return candidate;
+      index += 1;
+    }
+  }
+
+  function notifyFsChanged(changedPaths = []) {
+    if (bsodActive) return;
+    renderDesktopIcons();
+    if (Runtime.running.finder) FinderApp.render();
+    saveState();
+
+    if (!assertSystemFolderIntegrity('filesystem')) return;
+    if (!assertFinderIntegrity('filesystem')) return;
+
+    const list = Array.isArray(changedPaths) ? changedPaths : [changedPaths];
+    const removedSystemItem = list
+      .map((path) => VFS.normalizePath(path || '/'))
+      .find((path) => path !== '/System' && path.startsWith('/System/'));
+    if (removedSystemItem) {
+      triggerBSOD('SYSTEM INTEGRITY FAILURE', 'Critical item removed: ' + removedSystemItem);
+    }
+  }
+
+  function renderDock() {
+    if (!dock) return;
+    dock.innerHTML = '';
+    DOCK_APPS.forEach((appId) => {
+      const app = AppRegistry.get(appId);
+      if (!app) return;
+      const btn = el('button', {
+        className: 'dock-item',
+        textContent: app.title,
+        title: 'Launch ' + app.title
+      });
+      if (Runtime.running[appId]) btn.classList.add('running');
+      if (os.state.activeAppId === appId) btn.classList.add('active');
+      btn.addEventListener('click', () => launchApp(appId));
+      dock.appendChild(btn);
+    });
+  }
+
+  function openNode(node) {
+    if (!node) return;
+    if (node.type === 'dir') {
+      launchApp('finder', { path: VFS.pathOf(node.id) });
+      return;
+    }
+
+    if (node.type === 'app-link') {
+      const openWith = (node.meta && node.meta.openWith) || appIdFromName(node.name);
+      if (openWith === 'finder' && node.meta && node.meta.targetPath) {
+        launchApp('finder', { path: node.meta.targetPath });
+      } else {
+        launchApp(openWith);
+      }
+      return;
+    }
+
+    if (node.type === 'paint') {
+      launchApp('macpaint', { path: VFS.pathOf(node.id) });
+      return;
+    }
+
+    launchApp('macwrite', { path: VFS.pathOf(node.id) });
+  }
+
+  function moveToTrash(path) {
+    const normalized = VFS.normalizePath(path);
+    if (normalized === '/Trash' || normalized.startsWith('/Trash/')) {
+      throw new Error('Item is already in Trash');
+    }
+    const target = VFS.resolve(normalized);
+    if (!target) throw new Error('Item not found');
+
+    const trash = VFS.resolve('/Trash');
+    const unique = createUniqueName(trash.id, target.name);
+    VFS.move(normalized, '/Trash/' + unique);
+  }
+
+  function emptyTrash() {
+    const trash = VFS.resolve('/Trash');
+    const children = VFS.children(trash.id);
+    children.forEach((entry) => {
+      VFS.remove('/Trash/' + entry.name, { recursive: true });
+    });
+    notifyFsChanged();
+    showToast('Trash emptied');
+  }
+
+  const FinderApp = {
+    ctx: null,
+    path: '/Desktop',
+    selectionId: null,
+    clickInfo: { id: null, time: 0 },
+
+    onLaunch(ctx, payload) {
+      this.ctx = ctx;
+      const path = payload && payload.path ? payload.path : (os.state.ui.finderPath || '/Desktop');
+      this.path = VFS.normalizePath(path);
+      this.selectionId = null;
+      this.render();
+    },
+
+    onReopen(ctx, payload) {
+      this.ctx = ctx;
+      if (payload && payload.path) {
+        this.path = VFS.normalizePath(payload.path, this.path);
+      }
+      this.render();
+    },
+
+    selectedNode() {
+      return this.selectionId ? VFS.node(this.selectionId) : null;
+    },
+
+    ensurePath() {
+      const node = VFS.resolve(this.path);
+      if (!node || node.type !== 'dir') {
+        this.path = '/Desktop';
+      }
+    },
+
+    navigate(path) {
+      const target = VFS.resolve(path, this.path);
+      if (!target || target.type !== 'dir') {
+        showToast('Folder not found');
+        return;
+      }
+      this.path = VFS.pathOf(target.id);
+      this.selectionId = null;
+      this.render();
+    },
+
+    goUp() {
+      if (this.path === '/') return;
+      const parts = this.path.split('/').filter(Boolean);
+      parts.pop();
+      this.navigate('/' + parts.join('/'));
+    },
+
+    openSelection() {
+      const node = this.selectedNode();
+      if (!node) {
+        showToast('No item selected');
+        return;
+      }
+      if (node.type === 'dir') {
+        this.path = VFS.pathOf(node.id);
+        this.selectionId = null;
+        this.render();
+      } else {
+        openNode(node);
+      }
+    },
+
+    newFolder() {
+      const parent = VFS.resolve(this.path);
+      let defaultName = createUniqueName(parent.id, 'New Folder');
+      const name = prompt('Folder name', defaultName);
+      if (!name) return;
+      VFS.mkdir(this.path + '/' + name);
+      notifyFsChanged();
+      this.render();
+    },
+
+    newTextFile() {
+      const parent = VFS.resolve(this.path);
+      const defaultName = createUniqueName(parent.id, 'Untitled.txt');
+      const name = prompt('File name', defaultName);
+      if (!name) return;
+      const node = VFS.write(this.path + '/' + name, 'text', '');
+      this.selectionId = node.id;
+      notifyFsChanged();
+      this.render();
+    },
+
+    newPaintFile() {
+      const parent = VFS.resolve(this.path);
+      const defaultName = createUniqueName(parent.id, 'Untitled.paint');
+      const name = prompt('Paint file name', defaultName);
+      if (!name) return;
+      const node = VFS.write(this.path + '/' + name, 'paint', '');
+      this.selectionId = node.id;
+      notifyFsChanged();
+      this.render();
+    },
+
+    copySelection(mode = 'copy') {
+      const node = this.selectedNode();
+      if (!node) {
+        showToast('No item selected');
+        return;
+      }
+      const sourcePath = VFS.pathOf(node.id);
+      os.state.ui.clipboard = { mode, sourcePath };
+      saveState();
+      showToast((mode === 'cut' ? 'Cut: ' : 'Copied: ') + node.name);
+    },
+
+    pasteClipboard() {
+      const clip = os.state.ui.clipboard || { mode: '', sourcePath: '' };
+      if (!clip.sourcePath) {
+        showToast('Clipboard is empty');
+        return;
+      }
+
+      const source = VFS.resolve(clip.sourcePath);
+      if (!source) {
+        os.state.ui.clipboard = { mode: '', sourcePath: '' };
+        saveState();
+        showToast('Clipboard source not found');
+        return;
+      }
+
+      const destinationDir = VFS.resolve(this.path);
+      if (!destinationDir || destinationDir.type !== 'dir') {
+        showToast('Destination folder not found');
+        return;
+      }
+
+      const destinationName = createUniqueName(destinationDir.id, source.name);
+      const destinationPath = VFS.normalizePath(this.path + '/' + destinationName);
+
+      try {
+        if (clip.mode === 'cut') {
+          if (destinationPath === clip.sourcePath || destinationPath.startsWith(clip.sourcePath + '/')) {
+            showToast('Invalid destination');
+            return;
+          }
+          VFS.move(clip.sourcePath, destinationPath);
+          os.state.ui.clipboard = { mode: '', sourcePath: '' };
+          notifyFsChanged([clip.sourcePath]);
+          this.render();
+          showToast('Moved to ' + destinationPath);
+          return;
+        }
+
+        if (source.type === 'dir') {
+          showToast('Copying folders is not supported yet');
+          return;
+        }
+
+        VFS.copy(clip.sourcePath, destinationPath);
+        notifyFsChanged();
+        this.render();
+        showToast('Copied to ' + destinationPath);
+      } catch (error) {
+        showToast(error.message);
+      }
+    },
+
+    renameSelection() {
+      const node = this.selectedNode();
+      if (!node) {
+        showToast('No item selected');
+        return;
+      }
+      const name = prompt('Rename to', node.name);
+      if (!name) return;
+      try {
+        VFS.rename(VFS.pathOf(node.id), name);
+        notifyFsChanged();
+        this.render();
+      } catch (error) {
+        showToast(error.message);
+      }
+    },
+
+    deleteSelection() {
+      const node = this.selectedNode();
+      if (!node) {
+        showToast('No item selected');
+        return;
+      }
+      try {
+        const removedPath = VFS.pathOf(node.id);
+        moveToTrash(removedPath);
+        this.selectionId = null;
+        notifyFsChanged(removedPath);
+        this.render();
+      } catch (error) {
+        showToast(error.message);
+      }
+    },
+
+    render() {
+      if (!this.ctx) return;
+      this.ensurePath();
+      os.state.ui.finderPath = this.path;
+      this.ctx.title('Finder - ' + this.path);
+
+      const content = this.ctx.content;
+      content.innerHTML = '';
+
+      const pathInput = el('input', { value: this.path, style: 'width:140px;' });
+      pathInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          this.navigate(pathInput.value);
+        }
+      });
+
+      const toolbar = el('div', { className: 'toolbar' },
+        el('button', { textContent: 'Up', onclick: () => this.goUp() }),
+        el('button', { textContent: 'Desktop', onclick: () => this.navigate('/Desktop') }),
+        el('button', { textContent: 'Docs', onclick: () => this.navigate('/Documents') }),
+        el('button', { textContent: 'System', onclick: () => this.navigate('/System') }),
+        el('button', { textContent: 'Apps', onclick: () => this.navigate('/Applications') }),
+        el('button', { textContent: 'Trash', onclick: () => this.navigate('/Trash') }),
+        el('button', { textContent: 'New Folder', onclick: () => this.newFolder() }),
+        el('button', { textContent: 'New Text', onclick: () => this.newTextFile() }),
+        el('button', { textContent: 'New Paint', onclick: () => this.newPaintFile() }),
+        el('button', { textContent: 'Copy', onclick: () => this.copySelection('copy') }),
+        el('button', { textContent: 'Cut', onclick: () => this.copySelection('cut') }),
+        el('button', { textContent: 'Paste', onclick: () => this.pasteClipboard() }),
+        el('button', { textContent: 'Rename', onclick: () => this.renameSelection() }),
+        el('button', { textContent: 'Delete', onclick: () => this.deleteSelection() }),
+        el('button', { textContent: 'Open', onclick: () => this.openSelection() }),
+        pathInput
+      );
+      content.appendChild(toolbar);
+
+      const items = VFS.list(this.path).slice().sort((a, b) => {
+        if (a.type === 'dir' && b.type !== 'dir') return -1;
+        if (a.type !== 'dir' && b.type === 'dir') return 1;
+        return a.name.localeCompare(b.name);
+      });
+
+      if (items.length === 0) {
+        content.appendChild(el('div', { textContent: 'Folder is empty.' }));
+        content.appendChild(el('div', { className: 'status-line', textContent: '0 item(s)' }));
+        return;
+      }
+
+      const table = el('table', { className: 'table' });
+      items.forEach((node) => {
+        const row = el('tr', { className: this.selectionId === node.id ? 'selected' : '' });
+        row.appendChild(el('td', { textContent: glyphForNode(node) }));
+        row.appendChild(el('td', { textContent: node.name }));
+        row.appendChild(el('td', { textContent: formatTimestamp(node.meta.updatedAt) }));
+
+        row.addEventListener('click', () => {
+          this.selectionId = node.id;
+          const clickAt = now();
+          const threshold = os.state.settings.doubleClickMs || 350;
+          const isDouble = this.clickInfo.id === node.id && (clickAt - this.clickInfo.time <= threshold);
+          this.clickInfo = { id: node.id, time: clickAt };
+          this.render();
+          if (isDouble) this.openSelection();
+        });
+
+        table.appendChild(row);
+      });
+
+      content.appendChild(table);
+      content.appendChild(el('div', { className: 'status-line', textContent: items.length + ' item(s)' }));
+    },
+
+    onMenuAction(_ctx, actionId) {
+      switch (actionId) {
+        case 'finder.newfolder':
+          this.newFolder();
+          return;
+        case 'finder.newtext':
+          this.newTextFile();
+          return;
+        case 'finder.newpaint':
+          this.newPaintFile();
+          return;
+        case 'finder.open':
+          this.openSelection();
+          return;
+        case 'finder.copy':
+          this.copySelection('copy');
+          return;
+        case 'finder.cut':
+          this.copySelection('cut');
+          return;
+        case 'finder.paste':
+          this.pasteClipboard();
+          return;
+        case 'finder.rename':
+          this.renameSelection();
+          return;
+        case 'finder.delete':
+          this.deleteSelection();
+          return;
+        case 'window.close':
+          closeApp('finder');
+          return;
+        default:
+      }
+    },
+
+    onClose() {
+      this.selectionId = null;
+    }
+  };
+
+  function splitUnquoted(text, separatorChar) {
+    const parts = [];
+    let buffer = '';
+    let quote = null;
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text[i];
+      if (quote) {
+        if (ch === quote) {
+          quote = null;
+        } else {
+          buffer += ch;
+        }
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === separatorChar) {
+        parts.push(buffer.trim());
+        buffer = '';
+      } else {
+        buffer += ch;
+      }
+    }
+    if (buffer.trim() || text.endsWith(separatorChar)) {
+      parts.push(buffer.trim());
+    }
+    return parts.filter((entry) => entry.length > 0);
+  }
+
+  function tokenizeCommand(text) {
+    const tokens = [];
+    let buffer = '';
+    let quote = null;
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text[i];
+      if (quote) {
+        if (ch === quote) {
+          quote = null;
+        } else {
+          buffer += ch;
+        }
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (/\s/.test(ch)) {
+        if (buffer) {
+          tokens.push(buffer);
+          buffer = '';
+        }
+      } else {
+        buffer += ch;
+      }
+    }
+    if (buffer) tokens.push(buffer);
+    return tokens;
+  }
+
+  function parseRedirection(commandPart) {
+    let quote = null;
+    let lastIndex = -1;
+    let append = false;
+    for (let i = 0; i < commandPart.length; i += 1) {
+      const ch = commandPart[i];
+      if (quote) {
+        if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        continue;
+      }
+      if (ch === '>') {
+        lastIndex = i;
+        append = commandPart[i + 1] === '>';
+        if (append) i += 1;
+      }
+    }
+    if (lastIndex < 0) {
+      return { command: commandPart.trim(), redirectPath: '', append: false };
+    }
+    const command = commandPart.slice(0, lastIndex).trim();
+    const pathPart = commandPart.slice(lastIndex + (append ? 2 : 1)).trim();
+    return { command, redirectPath: pathPart, append };
+  }
+
+  function buildTerminalCalendar(date) {
+    const monthTitle = date.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const first = new Date(date.getFullYear(), date.getMonth(), 1);
+    const start = first.getDay();
+    const days = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    let output = monthTitle + '\nSu Mo Tu We Th Fr Sa\n';
+    let line = '   '.repeat(start);
+    for (let day = 1; day <= days; day += 1) {
+      line += String(day).padStart(2, ' ') + ' ';
+      if ((start + day) % 7 === 0) {
+        output += line.trimEnd() + '\n';
+        line = '';
+      }
+    }
+    if (line.trim()) output += line.trimEnd();
+    return output;
+  }
+
+  function collectTreeLines(node, depth, lines) {
+    const prefix = '  '.repeat(depth);
+    const label = node.id === VFS.rootId() ? '/' : (node.type === 'dir' ? node.name + '/' : node.name);
+    lines.push(prefix + label);
+    if (node.type !== 'dir') return;
+    VFS.children(node.id)
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .forEach((child) => collectTreeLines(child, depth + 1, lines));
+  }
+
+  function findByNameRecursive(node, query, hits) {
+    const nameLower = node.name.toLowerCase();
+    if (node.id !== VFS.rootId() && nameLower.includes(query)) {
+      hits.push(VFS.pathOf(node.id));
+    }
+    if (node.type !== 'dir') return;
+    VFS.children(node.id).forEach((child) => findByNameRecursive(child, query, hits));
+  }
+
+  function textStats(value) {
+    const text = String(value || '');
+    const lines = text.length ? text.split(/\r?\n/).length : 0;
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const bytes = text.length;
+    return { lines, words, bytes };
+  }
+
+  function runTerminalCommand(tokens, stdin, cwd) {
+    const cmd = tokens[0] || '';
+    const args = tokens.slice(1);
+    const resolveArg = (input) => VFS.normalizePath(input, cwd);
+    const helpText = [
+      'Commands: help, pwd, ls, cd, cat, touch, mkdir, rm, mv, cp, echo, clear, open,',
+      'ps, kill, date, cal, tree, find, wc, head, tail, reinstall'
+    ].join(' ');
+
+    switch (cmd) {
+      case 'help':
+        return { output: helpText, cwd };
+      case 'pwd':
+        return { output: cwd, cwd };
+      case 'ls': {
+        const target = args[0] ? VFS.resolve(resolveArg(args[0])) : VFS.resolve(cwd);
+        if (!target || target.type !== 'dir') throw new Error('Directory not found');
+        const lines = VFS.children(target.id)
+          .slice()
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((node) => node.type === 'dir' ? node.name + '/' : node.name);
+        return { output: lines.join('\n'), cwd };
+      }
+      case 'cd': {
+        const target = args[0] ? VFS.resolve(resolveArg(args[0])) : VFS.resolve('/');
+        if (!target || target.type !== 'dir') throw new Error('Directory not found');
+        return { output: '', cwd: VFS.pathOf(target.id) };
+      }
+      case 'cat': {
+        if (args.length === 0) return { output: String(stdin || ''), cwd };
+        const chunks = args.map((arg) => {
+          const node = VFS.resolve(resolveArg(arg));
+          if (!node) throw new Error('File not found: ' + arg);
+          if (node.type === 'dir') throw new Error('Cannot cat a directory: ' + arg);
+          return String(node.content || '');
+        });
+        return { output: chunks.join('\n'), cwd };
+      }
+      case 'touch': {
+        if (args.length === 0) throw new Error('touch needs a path');
+        args.forEach((arg) => VFS.write(resolveArg(arg), 'text', ''));
+        notifyFsChanged();
+        return { output: '', cwd };
+      }
+      case 'mkdir': {
+        if (args.length === 0) throw new Error('mkdir needs a path');
+        args.forEach((arg) => VFS.mkdir(resolveArg(arg)));
+        notifyFsChanged();
+        return { output: '', cwd };
+      }
+      case 'rm': {
+        const recursive = args.includes('-r');
+        const paths = args.filter((arg) => arg !== '-r');
+        if (paths.length === 0) throw new Error('rm needs a path');
+        const normalizedPaths = paths.map((arg) => resolveArg(arg));
+        normalizedPaths.forEach((path) => VFS.remove(path, { recursive }));
+        notifyFsChanged(normalizedPaths);
+        return { output: '', cwd };
+      }
+      case 'mv': {
+        if (args.length < 2) throw new Error('mv src dst');
+        const srcPath = resolveArg(args[0]);
+        const dstPath = resolveArg(args[1]);
+        VFS.move(srcPath, dstPath);
+        notifyFsChanged(srcPath);
+        return { output: '', cwd };
+      }
+      case 'cp': {
+        if (args.length < 2) throw new Error('cp src dst');
+        VFS.copy(resolveArg(args[0]), resolveArg(args[1]));
+        notifyFsChanged();
+        return { output: '', cwd };
+      }
+      case 'echo': {
+        if (args.length === 0) return { output: String(stdin || ''), cwd };
+        return { output: args.join(' '), cwd };
+      }
+      case 'clear':
+        return { output: '', cwd, clear: true };
+      case 'open': {
+        if (args.length === 0) throw new Error('open <path> or open -a <app>');
+        if (args[0] === '-a') {
+          if (!args[1]) throw new Error('open -a <app>');
+          const appId = appIdFromName(args.slice(1).join(''));
+          launchApp(appId);
+          return { output: '', cwd };
+        }
+        const target = VFS.resolve(resolveArg(args[0]));
+        if (!target) throw new Error('Path not found');
+        openNode(target);
+        return { output: '', cwd };
+      }
+      case 'tree': {
+        const root = args[0] ? VFS.resolve(resolveArg(args[0])) : VFS.resolve(cwd);
+        if (!root) throw new Error('Path not found');
+        const lines = [];
+        collectTreeLines(root, 0, lines);
+        return { output: lines.join('\n'), cwd };
+      }
+      case 'find': {
+        if (args.length === 0) throw new Error('find <query> or find <path> <query>');
+        let rootPath = cwd;
+        let query = '';
+        if (args.length === 1) {
+          query = args[0];
+        } else {
+          rootPath = resolveArg(args[0]);
+          query = args.slice(1).join(' ');
+        }
+        const root = VFS.resolve(rootPath);
+        if (!root) throw new Error('Path not found');
+        const queryLower = query.toLowerCase();
+        const hits = [];
+        findByNameRecursive(root, queryLower, hits);
+        return { output: hits.length ? hits.join('\n') : 'No matches', cwd };
+      }
+      case 'wc': {
+        const sourceText = args[0]
+          ? (() => {
+              const node = VFS.resolve(resolveArg(args[0]));
+              if (!node || node.type === 'dir') throw new Error('File not found');
+              return String(node.content || '');
+            })()
+          : String(stdin || '');
+        const stats = textStats(sourceText);
+        return { output: stats.lines + ' ' + stats.words + ' ' + stats.bytes, cwd };
+      }
+      case 'head': {
+        if (args.length === 0) throw new Error('head <path> [count]');
+        const node = VFS.resolve(resolveArg(args[0]));
+        if (!node || node.type === 'dir') throw new Error('File not found');
+        const count = Math.max(1, parseInt(args[1] || '10', 10) || 10);
+        const lines = String(node.content || '').split(/\r?\n/).slice(0, count);
+        return { output: lines.join('\n'), cwd };
+      }
+      case 'tail': {
+        if (args.length === 0) throw new Error('tail <path> [count]');
+        const node = VFS.resolve(resolveArg(args[0]));
+        if (!node || node.type === 'dir') throw new Error('File not found');
+        const count = Math.max(1, parseInt(args[1] || '10', 10) || 10);
+        const lines = String(node.content || '').split(/\r?\n/);
+        return { output: lines.slice(-count).join('\n'), cwd };
+      }
+      case 'ps': {
+        updateProcesses();
+        const lines = os.state.processes.map((proc) => (
+          proc.id + '\t' + proc.status + '\t' + proc.memory + 'K\t' + proc.title
+        ));
+        return { output: lines.join('\n'), cwd };
+      }
+      case 'kill': {
+        if (args.length === 0) throw new Error('kill <appId>');
+        if (!Runtime.running[args[0]]) throw new Error('Process not found');
+        closeApp(args[0]);
+        return { output: '', cwd };
+      }
+      case 'date': {
+        const d = new Date();
+        const text = formatDateBySettings(d) + ' ' + d.toLocaleTimeString('en-US');
+        return { output: text, cwd };
+      }
+      case 'cal':
+        return { output: buildTerminalCalendar(new Date()), cwd };
+      case 'reinstall':
+        triggerBSOD('MANUAL REINSTALL', 'Reinstall requested by terminal.');
+        return { output: 'Press any key to reinstall Macintosh.', cwd };
+      default:
+        throw new Error('Unknown command: ' + cmd);
+    }
+  }
+
+  function executeTerminalLine(line, cwd) {
+    const segments = splitUnquoted(line, '|');
+    let input = '';
+    let currentCwd = cwd;
+    let shouldClear = false;
+
+    for (let i = 0; i < segments.length; i += 1) {
+      const parsed = parseRedirection(segments[i]);
+      const tokens = tokenizeCommand(parsed.command);
+      if (tokens.length === 0) continue;
+      const result = runTerminalCommand(tokens, input, currentCwd);
+      currentCwd = result.cwd || currentCwd;
+      input = result.output || '';
+      if (result.clear) shouldClear = true;
+
+      if (parsed.redirectPath) {
+        const redirectTokens = tokenizeCommand(parsed.redirectPath);
+        if (redirectTokens.length === 0) throw new Error('Missing redirect path');
+        const redirectPath = VFS.normalizePath(redirectTokens[0], currentCwd);
+        const previous = VFS.read(redirectPath);
+        const content = parsed.append && previous ? String(previous.content || '') + input : input;
+        VFS.write(redirectPath, 'text', content);
+        notifyFsChanged();
+        input = '';
+      }
+    }
+    return { output: input, cwd: currentCwd, clear: shouldClear };
+  }
+
+  const TerminalApp = {
+    ctx: null,
+    cwd: '/',
+    outputEl: null,
+    inputEl: null,
+    history: [],
+    historyIndex: 0,
+
+    onLaunch(ctx) {
+      this.ctx = ctx;
+      this.cwd = '/';
+      this.history = [];
+      this.historyIndex = 0;
+      this.render();
+    },
+
+    onReopen() {
+      if (this.inputEl) this.inputEl.focus();
+    },
+
+    appendLine(text) {
+      if (!this.outputEl) return;
+      this.outputEl.appendChild(el('div', { textContent: text }));
+      this.outputEl.scrollTop = this.outputEl.scrollHeight;
+    },
+
+    clearOutput() {
+      if (this.outputEl) this.outputEl.innerHTML = '';
+    },
+
+    runCurrentLine() {
+      if (!this.inputEl) return;
+      const line = this.inputEl.value.trim();
+      if (!line) return;
+
+      this.history.push(line);
+      this.historyIndex = this.history.length;
+      this.appendLine('mac:' + this.cwd + '$ ' + line);
+      try {
+        const result = executeTerminalLine(line, this.cwd);
+        this.cwd = result.cwd || this.cwd;
+        if (result.clear) this.clearOutput();
+        if (result.output) this.appendLine(result.output);
+      } catch (error) {
+        this.appendLine('Error: ' + error.message);
+      }
+      this.inputEl.value = '';
+      this.ctx.title('Terminal - ' + this.cwd);
+    },
+
+    render() {
+      const content = this.ctx.content;
+      content.innerHTML = '';
+      this.ctx.title('Terminal - ' + this.cwd);
+
+      const toolbar = el('div', { className: 'toolbar' },
+        el('span', { textContent: 'cwd: ' + this.cwd }),
+        el('span', { className: 'spacer' }),
+        el('button', { textContent: 'Clear', onclick: () => this.clearOutput() })
+      );
+
+      const output = el('div', { className: 'terminal-output' });
+      const input = el('input', {
+        className: 'terminal-input',
+        value: '',
+        spellcheck: false,
+        placeholder: 'Type command and press Enter'
+      });
+
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          this.runCurrentLine();
+          return;
+        }
+        if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          if (this.history.length === 0) return;
+          this.historyIndex = Math.max(0, this.historyIndex - 1);
+          input.value = this.history[this.historyIndex] || '';
+          return;
+        }
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          if (this.history.length === 0) return;
+          this.historyIndex = Math.min(this.history.length, this.historyIndex + 1);
+          input.value = this.history[this.historyIndex] || '';
+        }
+      });
+
+      content.appendChild(toolbar);
+      content.appendChild(output);
+      content.appendChild(input);
+      this.outputEl = output;
+      this.inputEl = input;
+      input.focus();
+    },
+
+    onMenuAction(_ctx, actionId) {
+      switch (actionId) {
+        case 'terminal.clear':
+          this.clearOutput();
+          return;
+        case 'window.close':
+          closeApp('terminal');
+          return;
+        default:
+      }
+    }
+  };
+
+  const SettingsApp = {
+    ctx: null,
+
+    onLaunch(ctx) {
+      this.ctx = ctx;
+      this.render();
+    },
+
+    onReopen() {
+      this.render();
+    },
+
+    render() {
+      const content = this.ctx.content;
+      content.innerHTML = '';
+      this.ctx.title('Settings');
+
+      const scaleLabel = el('span', { textContent: 'Scale: ' + os.state.settings.scale.toFixed(1) });
+      const scaleInput = el('input', {
+        type: 'range',
+        min: 0.8,
+        max: 2.0,
+        step: 0.1,
+        value: os.state.settings.scale
+      });
+      scaleInput.addEventListener('input', () => {
+        const next = parseFloat(scaleInput.value);
+        scaleLabel.textContent = 'Scale: ' + next.toFixed(1);
+        applyScale(next);
+      });
+
+      const doubleClickLabel = el('span', { textContent: 'Double-click ms: ' + os.state.settings.doubleClickMs });
+      const doubleClickInput = el('input', {
+        type: 'range',
+        min: 200,
+        max: 700,
+        step: 10,
+        value: os.state.settings.doubleClickMs
+      });
+      doubleClickInput.addEventListener('input', () => {
+        const next = parseInt(doubleClickInput.value, 10);
+        os.state.settings.doubleClickMs = next;
+        doubleClickLabel.textContent = 'Double-click ms: ' + next;
+        saveState();
+      });
+
+      const cursorLabel = el('span', { textContent: 'Cursor speed: ' + os.state.settings.cursorSpeed });
+      const cursorInput = el('input', {
+        type: 'range',
+        min: 1,
+        max: 10,
+        step: 1,
+        value: os.state.settings.cursorSpeed
+      });
+      cursorInput.addEventListener('input', () => {
+        const next = parseInt(cursorInput.value, 10);
+        os.state.settings.cursorSpeed = next;
+        cursorLabel.textContent = 'Cursor speed: ' + next;
+        saveState();
+      });
+
+      const dateSelect = el('select');
+      ['MDY', 'DMY', 'YMD'].forEach((fmt) => {
+        const option = el('option', { value: fmt, textContent: fmt });
+        if (os.state.settings.dateFormat === fmt) option.selected = true;
+        dateSelect.appendChild(option);
+      });
+      dateSelect.addEventListener('change', () => {
+        os.state.settings.dateFormat = dateSelect.value;
+        refreshMenuClock();
+        saveState();
+      });
+
+      content.appendChild(el('div', { className: 'toolbar' }, scaleLabel));
+      content.appendChild(scaleInput);
+      content.appendChild(el('div', { className: 'toolbar' }, doubleClickLabel));
+      content.appendChild(doubleClickInput);
+      content.appendChild(el('div', { className: 'toolbar' }, cursorLabel));
+      content.appendChild(cursorInput);
+      content.appendChild(el('div', { className: 'toolbar' }, el('span', { textContent: 'Date format:' }), dateSelect));
+      content.appendChild(el('div', {
+        className: 'status-line',
+        textContent: 'Scale auto-fits viewport. Requested scale may be capped on small screens.'
+      }));
+    },
+
+    onMenuAction(_ctx, actionId) {
+      if (actionId === 'window.close') closeApp('settings');
+    }
+  };
+
+  const TaskManagerApp = {
+    ctx: null,
+
+    onLaunch(ctx) {
+      this.ctx = ctx;
+      this.render();
+    },
+
+    onReopen() {
+      this.render();
+    },
+
+    render() {
+      if (!this.ctx) return;
+      const content = this.ctx.content;
+      content.innerHTML = '';
+      this.ctx.title('Task Manager');
+      updateProcesses();
+
+      const toolbar = el('div', { className: 'toolbar' },
+        el('button', { textContent: 'Refresh', onclick: () => this.render() }),
+        el('button', { textContent: 'Restart Finder', onclick: () => Runtime.restartFinder() })
+      );
+      content.appendChild(toolbar);
+
+      const table = el('table', { className: 'table' });
+      os.state.processes.forEach((proc) => {
+        const row = el('tr');
+        row.appendChild(el('td', { textContent: proc.id }));
+        row.appendChild(el('td', { textContent: proc.status }));
+        row.appendChild(el('td', { textContent: proc.memory + 'K' }));
+        row.appendChild(el('td', { textContent: proc.title }));
+        const actionCell = el('td');
+        actionCell.appendChild(el('button', {
+          textContent: 'Switch',
+          onclick: () => launchApp(proc.id)
+        }));
+        actionCell.appendChild(el('button', {
+          textContent: 'Force Close',
+          onclick: () => {
+            closeApp(proc.id);
+            this.render();
+          }
+        }));
+        row.appendChild(actionCell);
+        table.appendChild(row);
+      });
+      content.appendChild(table);
+      const totalMemory = os.state.processes.reduce((sum, proc) => sum + (proc.memory || 0), 0);
+      content.appendChild(el('div', {
+        className: 'status-line',
+        textContent: 'Processes: ' + os.state.processes.length + ' | Total memory: ' + totalMemory + 'K'
+      }));
+    },
+
+    onMenuAction(_ctx, actionId) {
+      if (actionId === 'taskmanager.refresh') this.render();
+      if (actionId === 'window.close') closeApp('taskmanager');
+    }
+  };
+
+  function safeEvalExpression(expr) {
+    if (!/^[0-9+\-*/().\s]+$/.test(expr)) throw new Error('Invalid expression');
+    const value = Function('"use strict"; return (' + expr + ');')();
+    if (!Number.isFinite(value)) throw new Error('Invalid result');
+    return value;
+  }
+
+  const CalculatorApp = {
+    ctx: null,
+    expression: '0',
+    memory: 0,
+
+    onLaunch(ctx) {
+      this.ctx = ctx;
+      this.expression = '0';
+      this.render();
+    },
+
+    onReopen() {
+      if (this.ctx) this.render();
+    },
+
+    press(key, display) {
+      if (key === 'MC') {
+        this.memory = 0;
+        return;
+      }
+      if (key === 'MR') {
+        this.expression = String(this.memory);
+        display.textContent = this.expression;
+        return;
+      }
+      if (key === 'M+') {
+        this.memory += Number(this.expression) || 0;
+        return;
+      }
+      if (key === 'M-') {
+        this.memory -= Number(this.expression) || 0;
+        return;
+      }
+      if (key === 'C') {
+        this.expression = '0';
+        display.textContent = this.expression;
+        return;
+      }
+      if (key === '=') {
+        try {
+          this.expression = String(safeEvalExpression(this.expression));
+        } catch (_error) {
+          this.expression = 'Err';
+        }
+        display.textContent = this.expression;
+        return;
+      }
+
+      if (this.expression === '0' && /[0-9]/.test(key)) {
+        this.expression = key;
+      } else if (this.expression === 'Err') {
+        this.expression = /[0-9]/.test(key) ? key : '0' + key;
+      } else {
+        this.expression += key;
+      }
+      display.textContent = this.expression;
+    },
+
+    render() {
+      const content = this.ctx.content;
+      content.innerHTML = '';
+      this.ctx.title('Calculator');
+      const display = el('div', {
+        style: 'border:2px solid #000;padding:6px;text-align:right;font-size:18px;margin-bottom:6px;',
+        textContent: this.expression
+      });
+
+      const grid = el('div', { className: 'calc-grid' });
+      const buttons = [
+        'MC', 'MR', 'M+', 'M-',
+        '7', '8', '9', '/',
+        '4', '5', '6', '*',
+        '1', '2', '3', '-',
+        '0', '.', 'C', '+',
+        '(', ')', '=', '='
+      ];
+      buttons.forEach((label) => {
+        const btn = el('button', { textContent: label });
+        btn.addEventListener('click', () => this.press(label, display));
+        grid.appendChild(btn);
+      });
+
+      content.appendChild(display);
+      content.appendChild(grid);
+    },
+
+    onMenuAction(_ctx, actionId) {
+      if (actionId === 'window.close') closeApp('calculator');
+    }
+  };
+
+  const MacWriteApp = {
+    ctx: null,
+    path: null,
+    textArea: null,
+
+    onLaunch(ctx, payload) {
+      this.ctx = ctx;
+      this.path = payload && payload.path ? VFS.normalizePath(payload.path) : null;
+      this.render();
+    },
+
+    onReopen(ctx, payload) {
+      this.ctx = ctx;
+      if (payload && payload.path) {
+        this.path = VFS.normalizePath(payload.path);
+        this.render();
+      } else if (this.textArea) {
+        this.textArea.focus();
+      }
+    },
+
+    readCurrentFile() {
+      if (!this.path) return '';
+      const node = VFS.read(this.path);
+      if (!node || node.type === 'dir') return '';
+      return String(node.content || '');
+    },
+
+    save(content, forceSaveAs = false) {
+      let path = this.path;
+      if (!path || forceSaveAs) {
+        path = prompt('Save as path', this.path || '/Documents/Untitled.txt');
+      }
+      if (!path) return;
+      const normalized = VFS.normalizePath(path);
+      VFS.write(normalized, 'text', content);
+      this.path = normalized;
+      notifyFsChanged();
+      this.ctx.title('MacWrite - ' + normalized);
+      showToast('Saved ' + normalized);
+    },
+
+    openByPrompt() {
+      const path = prompt('Open path', this.path || '/Documents/Welcome.txt');
+      if (!path) return;
+      const node = VFS.read(path);
+      if (!node || node.type === 'dir') {
+        showToast('File not found');
+        return;
+      }
+      this.path = VFS.normalizePath(path);
+      this.render();
+    },
+
+    render() {
+      const content = this.ctx.content;
+      content.innerHTML = '';
+
+      const toolbar = el('div', { className: 'toolbar' },
+        el('button', {
+          textContent: 'New',
+          onclick: () => {
+            this.path = null;
+            if (this.textArea) this.textArea.value = '';
+            this.ctx.title('MacWrite');
+          }
+        }),
+        el('button', { textContent: 'Save', onclick: () => this.save(this.textArea.value, false) }),
+        el('button', { textContent: 'Save As', onclick: () => this.save(this.textArea.value, true) }),
+        el('button', { textContent: 'Open Path', onclick: () => this.openByPrompt() })
+      );
+
+      const textArea = el('textarea', {
+        style: 'width:100%;height:164px;border:2px solid #000;font-family:"Pixelify Sans",monospace;font-size:12px;white-space:pre;'
+      });
+      textArea.value = this.readCurrentFile();
+      this.textArea = textArea;
+      this.ctx.title(this.path ? ('MacWrite - ' + this.path) : 'MacWrite');
+
+      content.appendChild(toolbar);
+      content.appendChild(textArea);
+    },
+
+    onMenuAction(_ctx, actionId) {
+      switch (actionId) {
+        case 'macwrite.new':
+          this.path = null;
+          if (this.textArea) this.textArea.value = '';
+          this.ctx.title('MacWrite');
+          return;
+        case 'macwrite.save':
+          if (this.textArea) this.save(this.textArea.value, false);
+          return;
+        case 'macwrite.saveas':
+          if (this.textArea) this.save(this.textArea.value, true);
+          return;
+        case 'macwrite.openpath':
+          this.openByPrompt();
+          return;
+        case 'window.close':
+          closeApp('macwrite');
+          return;
+        default:
+      }
+    }
+  };
+
+  function drawLine(ctx, x0, y0, x1, y1, color) {
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  }
+
+  function loadCanvasImage(dataUrl, ctx2d) {
+    return new Promise((resolve) => {
+      if (!dataUrl) {
+        resolve();
+        return;
+      }
+      const image = new Image();
+      image.onload = () => {
+        ctx2d.drawImage(image, 0, 0);
+        resolve();
+      };
+      image.onerror = () => resolve();
+      image.src = dataUrl;
+    });
+  }
+
+  const MacPaintApp = {
+    ctx: null,
+    path: null,
+    tool: 'pencil',
+    canvas: null,
+    canvasCtx: null,
+    startX: 0,
+    startY: 0,
+    drawing: false,
+
+    onLaunch(ctx, payload) {
+      this.ctx = ctx;
+      this.path = payload && payload.path ? VFS.normalizePath(payload.path) : null;
+      this.tool = 'pencil';
+      this.render();
+    },
+
+    onReopen(ctx, payload) {
+      this.ctx = ctx;
+      if (payload && payload.path) {
+        this.path = VFS.normalizePath(payload.path);
+        this.render();
+      }
+    },
+
+    currentColor() {
+      return this.tool === 'eraser' ? '#fff' : '#000';
+    },
+
+    clearCanvas() {
+      if (!this.canvasCtx || !this.canvas) return;
+      this.canvasCtx.fillStyle = '#fff';
+      this.canvasCtx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    },
+
+    fillCanvas() {
+      if (!this.canvasCtx || !this.canvas) return;
+      this.canvasCtx.fillStyle = '#000';
+      this.canvasCtx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    },
+
+    position(event) {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: Math.floor(event.clientX - rect.left),
+        y: Math.floor(event.clientY - rect.top)
+      };
+    },
+
+    save(forceSaveAs = false) {
+      if (!this.canvas) return;
+      let target = this.path;
+      if (!target || forceSaveAs) {
+        target = prompt('Save as path', this.path || '/Documents/Untitled.paint');
+      }
+      if (!target) return;
+      const normalized = VFS.normalizePath(target);
+      VFS.write(normalized, 'paint', this.canvas.toDataURL('image/png'));
+      this.path = normalized;
+      notifyFsChanged();
+      this.ctx.title('MacPaint - ' + normalized);
+      showToast('Saved ' + normalized);
+    },
+
+    async render() {
+      const content = this.ctx.content;
+      content.innerHTML = '';
+
+      const toolbar = el('div', { className: 'toolbar' });
+      const tools = ['pencil', 'eraser', 'line', 'rect', 'fill', 'clear'];
+      tools.forEach((toolName) => {
+        const button = el('button', {
+          textContent: toolName,
+          onclick: () => {
+            this.tool = toolName;
+            if (toolName === 'clear') this.clearCanvas();
+          }
+        });
+        toolbar.appendChild(button);
+      });
+      toolbar.appendChild(el('button', { textContent: 'Save', onclick: () => this.save(false) }));
+      toolbar.appendChild(el('button', { textContent: 'Save As', onclick: () => this.save(true) }));
+
+      const canvas = el('canvas', { width: 300, height: 180, className: 'paint-canvas' });
+      const ctx2d = canvas.getContext('2d');
+      ctx2d.fillStyle = '#fff';
+      ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (this.path) {
+        const node = VFS.read(this.path);
+        if (node && node.content) {
+          await loadCanvasImage(node.content, ctx2d);
+        }
+      }
+
+      this.canvas = canvas;
+      this.canvasCtx = ctx2d;
+      this.ctx.title(this.path ? ('MacPaint - ' + this.path) : 'MacPaint');
+      const canPaintFrame = createFpsGate(UI_FPS);
+
+      canvas.addEventListener('mousedown', (event) => {
+        const point = this.position(event);
+        this.startX = point.x;
+        this.startY = point.y;
+
+        if (this.tool === 'fill') {
+          this.fillCanvas();
+          return;
+        }
+        if (this.tool === 'clear') {
+          this.clearCanvas();
+          return;
+        }
+
+        this.drawing = true;
+        if (this.tool === 'pencil' || this.tool === 'eraser') {
+          ctx2d.fillStyle = this.currentColor();
+          ctx2d.fillRect(point.x, point.y, 1, 1);
+        }
+      });
+
+      canvas.addEventListener('mousemove', (event) => {
+        if (!this.drawing) return;
+        if (!canPaintFrame()) return;
+        const point = this.position(event);
+        if (this.tool === 'pencil' || this.tool === 'eraser') {
+          drawLine(ctx2d, this.startX, this.startY, point.x, point.y, this.currentColor());
+          this.startX = point.x;
+          this.startY = point.y;
+        }
+      });
+
+      canvas.addEventListener('mouseup', (event) => {
+        if (!this.drawing) return;
+        const point = this.position(event);
+        if (this.tool === 'line') {
+          drawLine(ctx2d, this.startX, this.startY, point.x, point.y, '#000');
+        } else if (this.tool === 'rect') {
+          const x = Math.min(this.startX, point.x);
+          const y = Math.min(this.startY, point.y);
+          const w = Math.abs(point.x - this.startX);
+          const h = Math.abs(point.y - this.startY);
+          ctx2d.strokeStyle = '#000';
+          ctx2d.strokeRect(x, y, w, h);
+        }
+        this.drawing = false;
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        this.drawing = false;
+      });
+
+      content.appendChild(toolbar);
+      content.appendChild(canvas);
+      content.appendChild(el('div', {
+        className: 'status-line',
+        textContent: 'Tools: pencil, eraser, line, rect, fill, clear'
+      }));
+    },
+
+    onMenuAction(_ctx, actionId) {
+      if (actionId === 'macpaint.save') this.save(false);
+      if (actionId === 'macpaint.saveas') this.save(true);
+      if (actionId === 'window.close') closeApp('macpaint');
+    }
+  };
+
+  function dayKey(year, month, day) {
+    return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  }
+
+  const CalendarApp = {
+    ctx: null,
+    monthDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+
+    onLaunch(ctx) {
+      this.ctx = ctx;
+      this.render();
+    },
+
+    onReopen() {
+      this.render();
+    },
+
+    editDay(key) {
+      const existing = os.state.calendarEvents
+        .filter((event) => event.date === key)
+        .map((event) => event.title)
+        .join('; ');
+      const input = prompt('Events for ' + key + ' (separate by ;) ', existing);
+      if (input === null) return;
+      os.state.calendarEvents = os.state.calendarEvents.filter((event) => event.date !== key);
+      input.split(';')
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+        .forEach((title) => {
+          os.state.calendarEvents.push({ id: newId('ev'), date: key, title });
+        });
+      saveState();
+      this.render();
+    },
+
+    render() {
+      const content = this.ctx.content;
+      content.innerHTML = '';
+      const title = this.monthDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      this.ctx.title('Calendar - ' + title);
+
+      const header = el('div', { className: 'toolbar' },
+        el('button', {
+          textContent: '<',
+          onclick: () => {
+            this.monthDate = new Date(this.monthDate.getFullYear(), this.monthDate.getMonth() - 1, 1);
+            this.render();
+          }
+        }),
+        el('span', { textContent: title }),
+        el('button', {
+          textContent: '>',
+          onclick: () => {
+            this.monthDate = new Date(this.monthDate.getFullYear(), this.monthDate.getMonth() + 1, 1);
+            this.render();
+          }
+        })
+      );
+      content.appendChild(header);
+
+      const grid = el('div', { className: 'calendar-grid' });
+      const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+      weekDays.forEach((label) => {
+        grid.appendChild(el('div', { className: 'calendar-head', textContent: label }));
+      });
+
+      const firstDay = new Date(this.monthDate.getFullYear(), this.monthDate.getMonth(), 1);
+      const offset = firstDay.getDay();
+      const totalDays = new Date(this.monthDate.getFullYear(), this.monthDate.getMonth() + 1, 0).getDate();
+      for (let i = 0; i < offset; i += 1) {
+        grid.appendChild(el('div'));
+      }
+      for (let day = 1; day <= totalDays; day += 1) {
+        const key = dayKey(this.monthDate.getFullYear(), this.monthDate.getMonth(), day);
+        const count = os.state.calendarEvents.filter((event) => event.date === key).length;
+        const label = count > 0 ? String(day) + ' *' : String(day);
+        const cell = el('div', { textContent: label });
+        cell.addEventListener('click', () => this.editDay(key));
+        grid.appendChild(cell);
+      }
+      content.appendChild(grid);
+
+      const monthPrefix = dayKey(this.monthDate.getFullYear(), this.monthDate.getMonth(), 1).slice(0, 7);
+      const events = os.state.calendarEvents.filter((event) => event.date.startsWith(monthPrefix));
+      const list = el('div', { className: 'event-list' });
+      list.appendChild(el('div', { textContent: 'Events this month:' }));
+      if (events.length === 0) {
+        list.appendChild(el('div', { className: 'event-item', textContent: 'No events.' }));
+      } else {
+        events.forEach((event) => {
+          list.appendChild(el('div', { className: 'event-item', textContent: event.date + ' - ' + event.title }));
+        });
+      }
+      content.appendChild(list);
+    },
+
+    onMenuAction(_ctx, actionId) {
+      if (actionId === 'window.close') closeApp('calendar');
+    }
+  };
+
+  function closeCurrentWindow() {
+    const active = os.state.activeAppId;
+    if (active && Runtime.running[active]) {
+      closeApp(active);
+      return;
+    }
+    const fallback = firstMainRunningAppId();
+    if (fallback) closeApp(fallback);
+  }
+
+  AppRegistry.register({
+    id: 'finder',
+    title: 'Finder',
+    kind: 'system',
+    width: 430,
+    height: 260,
+    onLaunch: (ctx, payload) => FinderApp.onLaunch(ctx, payload),
+    onReopen: (ctx, payload) => FinderApp.onReopen(ctx, payload),
+    onMenuAction: (ctx, actionId) => FinderApp.onMenuAction(ctx, actionId),
+    onClose: () => FinderApp.onClose()
+  });
+  AppRegistry.register({
+    id: 'terminal',
+    title: 'Terminal',
+    kind: 'system',
+    width: 430,
+    height: 260,
+    onLaunch: (ctx) => TerminalApp.onLaunch(ctx),
+    onReopen: (ctx, payload) => TerminalApp.onReopen(ctx, payload),
+    onMenuAction: (ctx, actionId) => TerminalApp.onMenuAction(ctx, actionId)
+  });
+  AppRegistry.register({
+    id: 'settings',
+    title: 'Settings',
+    kind: 'system',
+    width: 360,
+    height: 245,
+    onLaunch: (ctx) => SettingsApp.onLaunch(ctx),
+    onReopen: () => SettingsApp.onReopen(),
+    onMenuAction: (ctx, actionId) => SettingsApp.onMenuAction(ctx, actionId)
+  });
+  AppRegistry.register({
+    id: 'taskmanager',
+    title: 'Task Manager',
+    kind: 'system',
+    width: 430,
+    height: 250,
+    onLaunch: (ctx) => TaskManagerApp.onLaunch(ctx),
+    onReopen: () => TaskManagerApp.onReopen(),
+    onMenuAction: (ctx, actionId) => TaskManagerApp.onMenuAction(ctx, actionId)
+  });
+  AppRegistry.register({
+    id: 'calculator',
+    title: 'Calculator',
+    kind: 'accessory',
+    width: 240,
+    height: 230,
+    onLaunch: (ctx) => CalculatorApp.onLaunch(ctx),
+    onReopen: () => CalculatorApp.onReopen(),
+    onMenuAction: (ctx, actionId) => CalculatorApp.onMenuAction(ctx, actionId)
+  });
+  AppRegistry.register({
+    id: 'macpaint',
+    title: 'MacPaint',
+    kind: 'app',
+    width: 430,
+    height: 280,
+    onLaunch: (ctx, payload) => MacPaintApp.onLaunch(ctx, payload),
+    onReopen: (ctx, payload) => MacPaintApp.onReopen(ctx, payload),
+    onMenuAction: (ctx, actionId) => MacPaintApp.onMenuAction(ctx, actionId)
+  });
+  AppRegistry.register({
+    id: 'macwrite',
+    title: 'MacWrite',
+    kind: 'app',
+    width: 430,
+    height: 280,
+    onLaunch: (ctx, payload) => MacWriteApp.onLaunch(ctx, payload),
+    onReopen: (ctx, payload) => MacWriteApp.onReopen(ctx, payload),
+    onMenuAction: (ctx, actionId) => MacWriteApp.onMenuAction(ctx, actionId)
+  });
+  AppRegistry.register({
+    id: 'calendar',
+    title: 'Calendar',
+    kind: 'accessory',
+    width: 340,
+    height: 250,
+    onLaunch: (ctx) => CalendarApp.onLaunch(ctx),
+    onReopen: () => CalendarApp.onReopen(),
+    onMenuAction: (ctx, actionId) => CalendarApp.onMenuAction(ctx, actionId)
+  });
+
+  async function runInstallationIfNeeded() {
+    if (bsodActive) return;
+    if (os.state.setup.installed) return;
+
+    desktop.classList.add('hidden');
+    bootScreen.style.display = 'none';
+    oobeScreen.style.display = 'none';
+    installScreen.style.display = 'flex';
+    installStatus.textContent = 'Preparing setup...';
+    installProgressFill.style.width = '0%';
+
+    const steps = [
+      { label: 'Checking system volume', target: 18 },
+      { label: 'Installing core files', target: 45 },
+      { label: 'Installing applications', target: 72 },
+      { label: 'Finalizing installation', target: 100 }
+    ];
+
+    let progress = 0;
+    for (let i = 0; i < steps.length; i += 1) {
+      const step = steps[i];
+      installStatus.textContent = step.label;
+      while (progress < step.target) {
+        progress += 1;
+        installProgressFill.style.width = progress + '%';
+        await sleep(28);
+        if (bsodActive) return;
+      }
+      await sleep(180);
+      if (bsodActive) return;
+    }
+
+    os.state.setup.installed = true;
+    saveStateImmediate();
+    installScreen.style.display = 'none';
+  }
+
+  function runOobeIfNeeded() {
+    if (bsodActive) return Promise.resolve();
+    if (os.state.setup.oobeCompleted) return Promise.resolve();
+
+    desktop.classList.add('hidden');
+    bootScreen.style.display = 'none';
+    installScreen.style.display = 'none';
+    oobeScreen.style.display = 'flex';
+
+    oobeOwnerInput.value = os.state.setup.ownerName || 'User';
+    oobeDateFormatSelect.value = os.state.settings.dateFormat || 'MDY';
+    oobeScaleSelect.value = String((os.state.settings.scale || DEFAULT_SCALE).toFixed(1));
+
+    return new Promise((resolve) => {
+      const finish = () => {
+        if (bsodActive) {
+          resolve();
+          return;
+        }
+        os.state.setup.ownerName = (oobeOwnerInput.value || 'User').trim() || 'User';
+        os.state.settings.dateFormat = oobeDateFormatSelect.value || 'MDY';
+        os.state.settings.scale = clamp(parseFloat(oobeScaleSelect.value || DEFAULT_SCALE), 0.8, 2);
+        os.state.setup.oobeCompleted = true;
+        applyScale(os.state.settings.scale, false);
+        saveStateImmediate();
+        oobeScreen.style.display = 'none';
+        resolve();
+      };
+
+      oobeStartBtn.onclick = finish;
+      oobeOwnerInput.onkeydown = (event) => {
+        if (event.key === 'Enter') finish();
+      };
+    });
+  }
+
+  async function recoverFromBSOD() {
+    if (!bsodActive || bsodRecoveryInProgress) return;
+    bsodRecoveryInProgress = true;
+
+    hideAllMenus();
+    bsodScreen.style.display = 'none';
+    installScreen.style.display = 'none';
+    oobeScreen.style.display = 'none';
+    bootScreen.style.display = 'none';
+    desktop.classList.remove('hidden');
+    reinstallBlackScreen.style.display = 'flex';
+
+    await sleep(2000);
+
+    os.state = defaultState();
+    VFS.init(os.state.vfs);
+    selectedDesktopNodeId = null;
+    desktopClickInfo = { id: null, time: 0 };
+    windowsLayer.innerHTML = '';
+    accessoriesLayer.innerHTML = '';
+    applyScale(os.state.settings.scale, false);
+
+    bsodActive = false;
+    bsodRecoveryInProgress = false;
+    reinstallBlackScreen.style.display = 'none';
+
+    renderDesktopIcons();
+    updateMenuBar();
+    saveStateImmediate();
+    startSystem();
+  }
+
+  function startBoot() {
+    setTimeout(() => {
+      if (bsodActive) return;
+      installScreen.style.display = 'none';
+      oobeScreen.style.display = 'none';
+      bootScreen.style.display = 'flex';
+      desktop.classList.add('hidden');
+      setTimeout(() => {
+        if (bsodActive) return;
+        bootScreen.style.display = 'none';
+        desktop.classList.remove('hidden');
+        os.state.booted = true;
+        if (!assertSystemFolderIntegrity('boot')) {
+          saveState();
+          return;
+        }
+        if (!assertFinderIntegrity('boot')) {
+          saveState();
+          return;
+        }
+        launchApp('finder', { path: os.state.ui.finderPath || '/Desktop' });
+        saveState();
+      }, BOOT_TIME_MS);
+    }, 60);
+  }
+
+  async function startSystem() {
+    await runInstallationIfNeeded();
+    if (bsodActive) return;
+    await runOobeIfNeeded();
+    if (bsodActive) return;
+    startBoot();
+  }
+
+  loadState();
+  renderDesktopIcons();
+  updateMenuBar();
+  renderDock();
+  if (menuClockTimer) clearInterval(menuClockTimer);
+  menuClockTimer = setInterval(refreshMenuClock, 1000);
+  desktopIcons.addEventListener('contextmenu', (event) => {
+    const icon = event.target.closest('.icon');
+    if (icon) return;
+    event.preventDefault();
+    selectedDesktopNodeId = null;
+    updateDesktopSelection();
+    showContextMenu(event.clientX, event.clientY, [
+      { label: 'Open Finder', onClick: () => launchApp('finder', { path: '/Desktop' }) },
+      { label: 'New Folder', onClick: () => createDesktopFolder() },
+      { label: 'New Text File', onClick: () => createDesktopTextFile() },
+      { label: 'Refresh Desktop', onClick: () => renderDesktopIcons() }
+    ]);
+  });
+  screen.addEventListener('mousemove', (event) => {
+    const rect = screen.getBoundingClientRect();
+    const zone = Math.max(24, rect.height * 0.12);
+    const shouldShow = event.clientY >= (rect.bottom - zone);
+    dock.classList.toggle('visible', shouldShow);
+  });
+  screen.addEventListener('mouseleave', () => {
+    dock.classList.remove('visible');
+    hideContextMenu();
+  });
+  dock.addEventListener('mouseenter', () => {
+    dock.classList.add('visible');
+  });
+  dock.addEventListener('mouseleave', () => {
+    dock.classList.remove('visible');
+  });
+  window.addEventListener('keydown', (event) => {
+    if (!bsodActive) return;
+    event.preventDefault();
+    recoverFromBSOD();
+  });
+  bsodScreen.addEventListener('click', () => {
+    if (!bsodActive) return;
+    recoverFromBSOD();
+  });
+  bsodScreen.addEventListener('touchstart', () => {
+    if (!bsodActive) return;
+    recoverFromBSOD();
+  }, { passive: true });
+  startSystem();
+})();
+</script>
+</body>
+</html>
